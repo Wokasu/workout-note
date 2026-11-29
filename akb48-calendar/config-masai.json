@@ -1,0 +1,54 @@
+{
+  "sources": [
+    "https://www.akb48.co.jp/",
+    "https://www.akb48.co.jp/theater",
+    "https://www.akb48.co.jp/news"
+  ],
+  "startDate": "2026-11-29",
+  "followLinkPattern": "/news/detailpage/",
+  "followLinkTextPattern": "公演|出演メンバー|握手|お話し会|写真会|撮影会|サイン|お見送り|ハイタッチ|ミーグリ|観覧|ライブ|LIVE|コンサート|フェス|イベント|出演|参加",
+  "followLinkExcludePattern": "配信",
+  "maxFollowLinks": 40,
+  "durationMinutes": 120,
+  "location": "AKB48劇場（ドン・キホーテ秋葉原店8F）",
+  "scheduleApi": "https://www.akb48.co.jp/public/api/schedule/calendar/",
+  "scheduleMonthsAhead": 3,
+  "launcherExclude": [
+    "柱の会限定イベント"
+  ],
+  "knownMembers": [],
+  "targetFrame": {
+    "number": 2,
+    "name": "柱の会会員枠"
+  },
+  "generalDeadline": {
+    "daysBefore": 5,
+    "hour": 16
+  },
+  "lobbyDeadline": {
+    "daysBefore": 3,
+    "hour": 16
+  },
+  "deadlineCalendar": {
+    "id": "deadlines",
+    "name": "AKB48 申込締切",
+    "color": "#FF9500"
+  },
+  "calendars": [
+    {
+      "id": "masai",
+      "name": "AKB48 正鋳真優",
+      "color": "#FF2D55",
+      "members": [
+        {
+          "name": "正鋳真優",
+          "mid": 1082,
+          "aliases": [
+            "正鑄真優"
+          ],
+          "snsEmoji": ""
+        }
+      ]
+    }
+  ]
+}
