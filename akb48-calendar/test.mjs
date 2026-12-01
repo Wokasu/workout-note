@@ -517,3 +517,11 @@ test('会えるイベントの記事か: 握手会・サイン会・ライブは
   assert.equal(isMeetEvent('ラジオ番組出演のお知らせ'), false);
   assert.equal(isMeetEvent('【八木愛月】ABEMA新番組「アナザーゾーン」に出演決定!', 'イベント'), false);
 });
+
+test('出演メンバーが「AKB48 全メンバー」の公演（周年記念公演など）は推しメン全員が出るものとして入れる', () => {
+  const casts = [{ year: 2026, month: 12, day: 8, hour: 18, minute: 0, title: 'AKB48劇場21周年特別記念公演', names: ['AKB48 全メンバー', '研究生'], applyUrl: 'https://akb48.zaiko.io/ja/e/x', deadlines: [], lobby: null, tag: null, kind: 'top', sourceUrl: '' }];
+  const { shows } = buildShows(casts, [], [{ name: '伊藤百花' }, { name: '奥本カイリ' }]);
+  assert.equal(shows.length, 1);
+  assert.deepEqual(shows[0].members, ['伊藤百花', '奥本カイリ']);
+  assert.equal(shows[0].applyUrl, 'https://akb48.zaiko.io/ja/e/x');
+});
