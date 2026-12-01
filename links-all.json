@@ -24,7 +24,11 @@
     "date": "2026-12-08",
     "time": "18:00",
     "title": "AKB48劇場21周年特別記念公演",
-    "members": [],
+    "members": [
+      "伊藤百花",
+      "奥本カイリ",
+      "渡邉葵心"
+    ],
     "url": "https://akb48.zaiko.io/e/2026akb48-21st-anniversary"
   },
   {
