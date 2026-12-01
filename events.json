@@ -177,8 +177,25 @@
         "髙橋舞桜"
       ],
       "sourceUrl": "https://www.akb48.co.jp/",
-      "applyUrl": null,
-      "deadlines": [],
+      "applyUrl": "https://akb48.zaiko.io/e/2026ko-1215-1830",
+      "deadlines": [
+        {
+          "label": "(1)〜(3)枠",
+          "year": 2026,
+          "month": 12,
+          "day": 8,
+          "hour": 16,
+          "minute": 0
+        },
+        {
+          "label": "(4)〜(6)枠",
+          "year": 2026,
+          "month": 12,
+          "day": 10,
+          "hour": 16,
+          "minute": 0
+        }
+      ],
       "lobby": null,
       "tag": "布袋百椛 生誕祭"
     },
@@ -210,9 +227,26 @@
         "髙橋舞桜",
         "田中沙友利"
       ],
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12984909481.html",
-      "applyUrl": null,
-      "deadlines": [],
+      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/499603639",
+      "applyUrl": "https://akb48.zaiko.io/e/2026m-1217-1830",
+      "deadlines": [
+        {
+          "label": "(1)〜(3)枠",
+          "year": 2026,
+          "month": 12,
+          "day": 10,
+          "hour": 16,
+          "minute": 0
+        },
+        {
+          "label": "(4)〜(6)枠",
+          "year": 2026,
+          "month": 12,
+          "day": 12,
+          "hour": 16,
+          "minute": 0
+        }
+      ],
       "lobby": null,
       "tag": null
     },
