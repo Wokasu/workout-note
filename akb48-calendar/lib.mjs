@@ -314,8 +314,10 @@ export function buildShows(casts, schedule, members) {
   const shows = [];
   for (const g of groups.values()) {
     for (const c of [g.top, g.single, g.monthly].find((list) => list.length)) {
+      // 「AKB48 全メンバー」「全員出演」のような書き方は、推しメン全員が出るものとして扱う
+      const everyone = c.names.some((x) => /全メンバー|全員/.test(x));
       const hits = members
-        .filter((m) => [m.name, ...(m.aliases ?? [])].some((n) => c.names.some((x) => compact(x) === compact(n))))
+        .filter((m) => everyone || [m.name, ...(m.aliases ?? [])].some((n) => c.names.some((x) => compact(x) === compact(n))))
         .map((m) => m.name);
       if (!hits.length) continue;
       const times = c.hour != null
