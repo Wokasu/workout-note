@@ -357,6 +357,108 @@ export function mergeShows(list) {
   return [...map.values()].sort((a, b) => showKey(a).localeCompare(showKey(b)));
 }
 
+// ---- 全公演カレンダー（推しメンで絞らない）----
+// 公演名の表記ゆれ（「「16期生デビュー10周年公演」公演」と「16期生デビュー10周年公演」など）をそろえた照合用の名前
+export const looseTitle = (t) => t.replace(/[「」\s　]/g, '').replace(/(?:公演)+$/, '');
+export const loosePerformanceKey = (s) => `${dateKey(s)}|${looseTitle(s.title)}`;
+// 予定の UID に使うキー。showKey の公演名だけを表記ゆれのない形にする（出典が変わっても同じ予定のままにするため）
+export const allShowKey = (s) => showKey({ ...s, title: looseTitle(s.title) });
+
+// 劇場公演とみなす公演名（劇場スケジュール一覧にあるものは名前に関係なく劇場公演）。握手会などは入れない
+const THEATER_TITLE_RE = /公演|劇場|柱の会限定/;
+const NOT_THEATER_RE = /握手|お話し会|写真会|撮影会|サイン会|お見送り|ハイタッチ|ミーグリ/;
+// 【出演メンバー】の次に「後日発表」などとだけ書かれていたら未発表として扱う
+const UNANNOUNCED_RE = /未定|未発表|後日|近日/;
+// 出演メンバーの出典の新しさ: トップページ（劇場の最新データ）＞「ご案内」＞「スケジュール更新」
+const CAST_RANK = { top: 3, single: 2, monthly: 1 };
+
+/**
+ * 公式から読めた劇場公演を、推しメンに関係なく全部返す。
+ * 出演メンバーが読めた公演は cast に公式の並び順で全員を入れ、一覧（schedule）にしかない公演は memberUnknown: true で返す。
+ * 返り値: { shows, covered: 今回公式で見つかった「日付|公演名（表記ゆれをそろえたもの）」 }
+ */
+export function buildAllShows(casts, schedule) {
+  const inSchedule = new Set(schedule.map(loosePerformanceKey));
+  const theater = casts.filter((c) => inSchedule.has(loosePerformanceKey(c)) || (THEATER_TITLE_RE.test(c.title) && !NOT_THEATER_RE.test(c.title)));
+  const timeKey = (s) => `${loosePerformanceKey(s)}|${s.hour}:${s.minute}`;
+  const urls = new Map(theater.filter((c) => c.applyUrl && c.hour != null).map((c) => [timeKey(c), c.applyUrl]));
+  const tags = new Map(theater.filter((c) => c.tag && c.hour != null).map((c) => [timeKey(c), c.tag]));
+  const groups = new Map();
+  for (const c of theater) {
+    const key = loosePerformanceKey(c);
+    const g = groups.get(key) ?? { top: [], single: [], monthly: [] };
+    g[c.kind].push(c);
+    groups.set(key, g);
+  }
+  const shows = [];
+  for (const [key, g] of groups) {
+    for (const c of [g.top, g.single, g.monthly].find((list) => list.length)) {
+      const unknown = !c.names.length || c.names.every((n) => UNANNOUNCED_RE.test(n));
+      const times = c.hour != null
+        ? [{ hour: c.hour, minute: c.minute }]
+        : schedule.filter((s) => loosePerformanceKey(s) === key).map(({ hour, minute }) => ({ hour, minute }));
+      for (const t of times.length ? times : [{ hour: null, minute: null }]) {
+        const show = { year: c.year, month: c.month, day: c.day, ...t, title: c.title, members: [], cast: unknown ? [] : c.names, memberUnknown: unknown, castRank: unknown ? 0 : CAST_RANK[c.kind] ?? 0, sourceUrl: c.sourceUrl || null };
+        shows.push({ ...show, applyUrl: urls.get(timeKey(show)) ?? null, tag: tags.get(timeKey(show)) ?? c.tag ?? null });
+      }
+    }
+  }
+  for (const s of schedule) {
+    if (groups.has(loosePerformanceKey(s))) continue;
+    // 「公演内容未定」の回は開演時刻が 00:00 と書かれるので、終日の予定にする
+    const noTime = s.hour === 0 && s.minute === 0;
+    shows.push({ year: s.year, month: s.month, day: s.day, hour: noTime ? null : s.hour, minute: noTime ? null : s.minute, title: s.title, members: [], cast: [], memberUnknown: true, castRank: 0, sourceUrl: s.sourceUrl || null, applyUrl: null, tag: null });
+  }
+  // 劇場スケジュール一覧に載っている日は、その日の公演が全部載っているので、日付ごと今回の内容で置き換える
+  // （「公演内容未定」から公演名が決まった回、中止になった回などの古い記録を残さないため）
+  const days = schedule.map((s) => `day:${dateKey(s)}`);
+  return { shows: mergeAllShows(shows), covered: new Set([...groups.keys(), ...inSchedule, ...days]) };
+}
+
+// 「<2回目> 17:30開演 女性限定公演」のように開演時刻つきで読めてしまった但し書きは、その時刻の回にだけ付ける
+function tagForShow(s) {
+  const m = s.tag?.match(/^(?:<\d+回目>\s*)?(\d{1,2}):(\d{2})(?:開演|公演)\s*[;；:：、]?\s*(.+)$/);
+  if (!m) return s.tag ?? null;
+  return Number(m[1]) === s.hour && Number(m[2]) === s.minute ? m[3].trim() : null;
+}
+
+function mergeAllShows(list) {
+  const map = new Map();
+  for (const raw of list) {
+    const s = { ...raw, tag: tagForShow(raw) };
+    const key = allShowKey(s);
+    const prev = map.get(key);
+    if (!prev) map.set(key, { ...s });
+    else {
+      prev.applyUrl ??= s.applyUrl;
+      prev.tag ??= s.tag;
+    }
+  }
+  return [...map.values()].sort((a, b) => allShowKey(a).localeCompare(allShowKey(b)));
+}
+
+/**
+ * 前回までの記録（all-shows.json）と今回読めた公演を合わせる。
+ * 今回公式で見つかった公演（covered）は今回の内容で置き換え、見つからなかった公演（公式から消えた過去の公演など）は前回のまま残す。
+ * 今回の出演メンバーの出典が前回より古い（例: 終わった公演がトップページから消え、前月の「スケジュール更新」にだけ残っている）ときや、
+ * 今回は申込リンク・生誕祭などが読めなかったときは、前回の分を使う。
+ * fallback（推しメンのカレンダーの記録 events.json の公演）は、出演メンバーが分からない公演の出演メンバーを補うためだけに読む
+ */
+export function updateAllShows(previous, current, covered, fallback = []) {
+  const before = new Map(previous.map((s) => [allShowKey(s), s]));
+  const casts = new Map(fallback.filter((s) => s.kind !== 'event' && s.cast?.length).map((s) => [allShowKey(s), s]));
+  const now = current.map((s) => {
+    const p = before.get(allShowKey(s));
+    const out = { ...s, applyUrl: s.applyUrl ?? p?.applyUrl ?? null, tag: s.tag ?? p?.tag ?? null };
+    if (p && (p.castRank ?? 0) > (s.castRank ?? 0)) Object.assign(out, { cast: p.cast, memberUnknown: p.memberUnknown, castRank: p.castRank, sourceUrl: p.sourceUrl });
+    const f = casts.get(allShowKey(s));
+    if (out.memberUnknown && f) Object.assign(out, { cast: f.cast, memberUnknown: false, castRank: 0.5, sourceUrl: f.sourceUrl ?? out.sourceUrl, applyUrl: out.applyUrl ?? f.applyUrl ?? null, tag: out.tag ?? f.tag ?? null });
+    return out;
+  });
+  const kept = previous.filter((s) => !covered.has(loosePerformanceKey(s)) && !covered.has(`day:${dateKey(s)}`));
+  return mergeAllShows([...kept, ...now]);
+}
+
 // ---- SNS告知文 ----
 // 例)
 //   11月出演公演🧤🤍
@@ -614,6 +716,59 @@ export function buildIcs(calendar, shows, { durationMinutes = 120, location = ''
     const place = s.kind === 'event' ? s.location : location;
     if (place) lines.push(`LOCATION:${escapeText(place)}`);
     const url = s.applyUrl || s.detailUrl || s.sourceUrl;
+    if (url) lines.push(`URL:${url}`);
+    lines.push('END:VEVENT');
+  }
+  lines.push('END:VCALENDAR');
+  return lines.map(fold).join('\r\n') + '\r\n';
+}
+
+/**
+ * 全公演カレンダー。予定名は「「公演名」公演【生誕祭など】」、メモに出演メンバー全員（公式の並び順）・申込URL・出典URL。
+ * 場所と長さは推しメンのカレンダーと同じ
+ */
+export function buildAllShowsIcs(calendar, shows, { durationMinutes = 120, location = '', now = new Date() } = {}) {
+  const pad = (n) => String(n).padStart(2, '0');
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//workout-note//akb48-calendar//JA',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    `X-WR-CALNAME:${escapeText(calendar.name)}`,
+    'X-WR-TIMEZONE:Asia/Tokyo',
+    `X-APPLE-CALENDAR-COLOR:${calendar.color}`,
+    'REFRESH-INTERVAL;VALUE=DURATION:PT6H',
+    'X-PUBLISHED-TTL:PT6H',
+  ];
+  for (const s of shows) {
+    const key = allShowKey(s);
+    const uid = `all-${key.replace(/[^\w-]/g, '')}-${Buffer.from(key).toString('hex').slice(0, 32)}@akb48-calendar`;
+    const desc = [
+      s.memberUnknown || !s.cast?.length ? '出演メンバー未発表' : `出演メンバー: ${s.cast.join('・')}`,
+      s.applyUrl ? `申込: ${s.applyUrl}` : '',
+      s.sourceUrl ? `出典: ${s.sourceUrl}` : '',
+      '※出演メンバーは変更になる場合があります',
+    ]
+      .filter(Boolean)
+      .join('\n');
+    lines.push('BEGIN:VEVENT', `UID:${uid}`, `DTSTAMP:${utcStamp(now)}`);
+    if (s.hour == null) {
+      const next = new Date(Date.UTC(s.year, s.month - 1, s.day + 1));
+      lines.push(
+        `DTSTART;VALUE=DATE:${s.year}${pad(s.month)}${pad(s.day)}`,
+        `DTEND;VALUE=DATE:${next.getUTCFullYear()}${pad(next.getUTCMonth() + 1)}${pad(next.getUTCDate())}`,
+      );
+    } else {
+      const start = jstToUtc(s.year, s.month, s.day, s.hour, s.minute);
+      lines.push(`DTSTART:${utcStamp(start)}`, `DTEND:${utcStamp(new Date(start.getTime() + durationMinutes * 60_000))}`);
+    }
+    lines.push(
+      `SUMMARY:${escapeText(`${s.title}${s.tag ? `【${s.tag}】` : ''}`)}`,
+      `DESCRIPTION:${escapeText(desc)}`,
+    );
+    if (location) lines.push(`LOCATION:${escapeText(location)}`);
+    const url = s.applyUrl || s.sourceUrl;
     if (url) lines.push(`URL:${url}`);
     lines.push('END:VEVENT');
   }

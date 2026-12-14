@@ -37,6 +37,11 @@
     "daysBefore": 3,
     "hour": 16
   },
+  "allShowsCalendar": {
+    "id": "all-shows",
+    "name": "AKB48 劇場公演（全公演）",
+    "color": "#34C759"
+  },
   "deadlineCalendar": {
     "id": "deadlines",
     "name": "AKB48 申込締切",

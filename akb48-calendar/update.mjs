@@ -2,10 +2,11 @@
 // 使い方: node akb48-calendar/update.mjs --out <出力フォルダ> [--dump <デバッグ用フォルダ>] [--config <設定ファイル>]
 // --config を省くと config.json（推しメンの設定）を使う。知人用は config-friend.json
 // 出力フォルダに <calendar.id>.ics と events.json（前回までの記録）を書き出す。
+// config に allShowsCalendar があれば、推しメンに関係なく全公演を入れた <allShowsCalendar.id>.ics と all-shows.json（その記録）も書き出す。
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { applicationClosed, lobbyOpen, buildAnnouncement, mentionedMembers, parseRss, buildDeadlineIcs, buildIcs, dueDeadlineReminders, onlyFrame, newlyOpened, openedMessage, openedPlain, buildShows, eventsFromApi, extractArticleEvents, isMeetEvent, extractCasts, extractSchedule, extractTopCasts, htmlToLines, mergeShows, performanceKey, showKey } from './lib.mjs';
+import { buildAllShows, buildAllShowsIcs, updateAllShows, applicationClosed, lobbyOpen, buildAnnouncement, mentionedMembers, parseRss, buildDeadlineIcs, buildIcs, dueDeadlineReminders, onlyFrame, newlyOpened, openedMessage, openedPlain, buildShows, eventsFromApi, extractArticleEvents, isMeetEvent, extractCasts, extractSchedule, extractTopCasts, htmlToLines, mergeShows, performanceKey, showKey } from './lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = Object.fromEntries(
@@ -106,7 +107,7 @@ while (queue.length) {
     await writeFile(join(dumpDir, `${seen.size}.txt`), `${url}\n\n${lines.join('\n')}\n`);
   }
   const sch = extractSchedule(lines);
-  schedule.push(...sch);
+  schedule.push(...sch.map((s) => ({ ...s, sourceUrl: url })));
   if (config.sources.includes(url)) {
     const top = extractTopCasts(lines, { sourceUrl: url });
     casts.push(...top);
@@ -242,6 +243,26 @@ for (const cal of config.calendars) {
   const ics = buildIcs(cal, shows, { durationMinutes: config.durationMinutes, location: config.location, now: today });
   await writeFile(join(outDir, `${cal.id}.ics`), ics);
   console.log(`${cal.id}.ics: ${shows.length} 件`);
+}
+
+// 全公演カレンダー（config.json の allShowsCalendar）: 推しメンに関係なく、公式から読めた劇場公演を全部入れる。
+// 記録は events.json とは別の all-shows.json に持つ（申込開始の通知などには使わない）。
+// 公式から消えた公演（終わった公演など）は前回のまま残す。startDate より前の公演は入れない
+if (config.allShowsCalendar) {
+  const ALL_SHOWS_VERSION = 1;
+  const allPath = join(outDir, 'all-shows.json');
+  let previousAll = [];
+  try {
+    const state = JSON.parse(await readFile(allPath, 'utf8'));
+    if (state.version === ALL_SHOWS_VERSION) previousAll = state.shows;
+  } catch {}
+  const { shows: current, covered: coveredAll } = buildAllShows(casts, schedule);
+  // 出演メンバーが読めなかった公演（トップページの出演メンバー表が読めない日など）は、推しメンのカレンダーの記録にある出演メンバー全員で補う（events.json は読むだけ）
+  const allShows = updateAllShows(previousAll, current, coveredAll, events).filter(afterStart);
+  await writeFile(allPath, JSON.stringify({ version: ALL_SHOWS_VERSION, shows: allShows }, null, 2) + '\n');
+  const ics = buildAllShowsIcs(config.allShowsCalendar, allShows, { durationMinutes: config.durationMinutes, location: config.location, now: today });
+  await writeFile(join(outDir, `${config.allShowsCalendar.id}.ics`), ics);
+  console.log(`${config.allShowsCalendar.id}.ics: ${allShows.length} 件（今回公式で読めた公演 ${current.length} 件、出演メンバー未発表 ${allShows.filter((s) => s.memberUnknown).length} 件）`);
 }
 
 // 申込締切は対象の応募枠（config.json の targetFrame、例: 柱の会会員枠）だけを扱う
