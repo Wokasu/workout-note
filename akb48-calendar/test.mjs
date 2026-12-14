@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { applicationClosed, lobbyOpen, parseApplied, unappliedShows, unappliedMessage, buildAnnouncement, mentionedMembers, parseRss, buildDeadlineIcs, buildIcs, dueDeadlineReminders, onlyFrame, newlyOpened, openedMessage, buildShows, eventsFromApi, extractArticleEvents, isMeetEvent, extractCasts, extractSchedule, extractTopCasts, htmlToLines, normalizeWidth } from './lib.mjs';
+import { buildAllShows, buildAllShowsIcs, updateAllShows, applicationClosed, lobbyOpen, parseApplied, unappliedShows, unappliedMessage, buildAnnouncement, mentionedMembers, parseRss, buildDeadlineIcs, buildIcs, dueDeadlineReminders, onlyFrame, newlyOpened, openedMessage, buildShows, eventsFromApi, extractArticleEvents, isMeetEvent, extractCasts, extractSchedule, extractTopCasts, htmlToLines, normalizeWidth } from './lib.mjs';
 
 const today = new Date('2026-10-18T09:00:00Z');
 const config = JSON.parse(readFileSync(new URL('./config.json', import.meta.url), 'utf8'));
@@ -524,4 +524,142 @@ test('出演メンバーが「AKB48 全メンバー」の公演（周年記念�
   assert.equal(shows.length, 1);
   assert.deepEqual(shows[0].members, ['伊藤百花', '奥本カイリ']);
   assert.equal(shows[0].applyUrl, 'https://akb48.zaiko.io/ja/e/x');
+});
+
+// ---- 全公演カレンダー ----
+const allFmt = (s) => `${s.month}/${s.day} ${s.hour ?? '--'}:${String(s.minute ?? '--').padStart(2, '0')} ${s.title}${s.tag ? `【${s.tag}】` : ''} ${s.memberUnknown ? '未発表' : s.cast.length}`;
+
+test('全公演: トップページの公演を推しメンに関係なく全部入れ、出演メンバーは公式の並び順で全員', () => {
+  const lines = fixture('top-page.txt');
+  const schedule = extractSchedule(lines);
+  const top = extractTopCasts(lines, { sourceUrl: 'https://www.akb48.co.jp/' });
+  const { shows } = buildAllShows(top, schedule);
+  assert.equal(shows.length, 36); // 一覧39件のうち休館日3件を除く
+  assert.equal(shows.length, schedule.length);
+  const first = shows.find((s) => s.month === 10 && s.day === 18 && s.hour === 13);
+  assert.equal(first.title, '「RESET」公演');
+  assert.deepEqual(first.cast, top.find((c) => c.month === 10 && c.day === 18 && c.hour === 13).names);
+  assert.ok(first.cast.length > 5);
+  assert.equal(first.memberUnknown, false);
+  // 推しメンが出ない公演も入る
+  assert.ok(shows.some((s) => s.month === 10 && s.day === 26 && !buildShows(top, schedule, members).shows.some((o) => o.day === 26 && o.month === 10)));
+});
+
+test('全公演: 一覧にしかない公演は出演メンバー未発表、握手会などの劇場公演以外は入れない', () => {
+  const schedule = [
+    { year: 2026, month: 12, day: 20, hour: 13, minute: 0, title: '「RESET」公演', sourceUrl: 'https://www.akb48.co.jp/' },
+    { year: 2026, month: 12, day: 20, hour: 17, minute: 30, title: '「RESET」公演', sourceUrl: 'https://www.akb48.co.jp/' },
+    { year: 2026, month: 12, day: 21, hour: 18, minute: 30, title: '「ここからだ」公演', sourceUrl: 'https://www.akb48.co.jp/' },
+  ];
+  const casts = [
+    // 開演時刻のない「ご案内」は一覧から時刻を補う
+    { year: 2026, month: 12, day: 20, hour: null, minute: null, title: '「RESET」公演', names: ['B', 'A', 'C'], applyUrl: null, deadlines: [], tag: null, kind: 'single', sourceUrl: 'https://example.com/1220' },
+    { year: 2026, month: 12, day: 20, hour: 17, minute: 30, title: '「RESET」公演', names: ['x'], applyUrl: 'https://akb48.zaiko.io/ja/e/r1730', deadlines: [], tag: '坂川陽香 生誕祭', kind: 'monthly', sourceUrl: 'https://example.com/12' },
+    { year: 2026, month: 12, day: 22, hour: null, minute: null, title: '「グループ握手会」', names: ['A', 'B'], applyUrl: null, deadlines: [], tag: null, kind: 'single', sourceUrl: 'https://example.com/aku' },
+    { year: 2026, month: 12, day: 23, hour: 18, minute: 30, title: '「手をつなぎながら」公演', names: ['後日発表'], applyUrl: null, deadlines: [], tag: null, kind: 'monthly', sourceUrl: 'https://example.com/12' },
+    { year: 2026, month: 12, day: 24, hour: 18, minute: 30, title: '柱の会限定イベント', names: ['D', 'E'], applyUrl: null, deadlines: [], tag: null, kind: 'monthly', sourceUrl: 'https://example.com/12' },
+  ];
+  const { shows, covered } = buildAllShows(casts, schedule);
+  assert.deepEqual(shows.map(allFmt), [
+    '12/20 13:00 「RESET」公演 3',
+    '12/20 17:30 「RESET」公演【坂川陽香 生誕祭】 3',
+    '12/21 18:30 「ここからだ」公演 未発表',
+    '12/23 18:30 「手をつなぎながら」公演 未発表',
+    '12/24 18:30 柱の会限定イベント 2',
+  ]);
+  assert.deepEqual(shows[0].cast, ['B', 'A', 'C']);
+  assert.equal(shows[1].applyUrl, 'https://akb48.zaiko.io/ja/e/r1730');
+  assert.equal(shows[2].sourceUrl, 'https://www.akb48.co.jp/');
+  assert.ok(covered.has('2026-12-21|ここからだ'));
+});
+
+test('全公演: 公演名の表記ゆれ（「「16期生…公演」公演」と「16期生…公演」）は同じ公演として1つにする', () => {
+  const casts = [
+    { year: 2026, month: 12, day: 18, hour: 12, minute: 30, title: '16期生デビュー10周年公演', names: ['A', 'B'], applyUrl: 'https://akb48.zaiko.io/ja/e/16', deadlines: [], tag: null, kind: 'top', sourceUrl: 'https://www.akb48.co.jp/' },
+    { year: 2026, month: 12, day: 18, hour: 12, minute: 30, title: '「16期生デビュー10周年公演」公演', names: ['A'], applyUrl: null, deadlines: [], tag: null, kind: 'monthly', sourceUrl: 'https://example.com/12' },
+  ];
+  const { shows } = buildAllShows(casts, []);
+  assert.deepEqual(shows.map(allFmt), ['12/18 12:30 16期生デビュー10周年公演 2']);
+});
+
+test('全公演: 公式から消えた公演は前回のまま残し、出典が古くなっても新しい出演メンバーを使う', () => {
+  const sched = (day, title) => ({ year: 2026, month: 12, day, hour: 18, minute: 30, title, sourceUrl: 'https://www.akb48.co.jp/' });
+  const cast = (day, names, kind, extra = {}) => ({ year: 2026, month: 12, day, hour: 18, minute: 30, title: '「RESET」公演', names, applyUrl: null, deadlines: [], tag: null, kind, sourceUrl: kind, ...extra });
+  // 前回: 12/1・12/2 はトップページ（最新）、12/3 は一覧だけ（未発表）
+  const first = buildAllShows(
+    [cast(1, ['A', 'B'], 'top', { applyUrl: 'https://akb48.zaiko.io/ja/e/1201' }), cast(2, ['C', 'D'], 'top'), cast(2, ['C'], 'monthly')],
+    [sched(1, '「RESET」公演'), sched(2, '「RESET」公演'), sched(3, '「RESET」公演')],
+  );
+  const previous = updateAllShows([], first.shows, first.covered);
+  // 今回: 12/1 は公式から消えた。12/2 はトップページから消え「スケジュール更新」だけ。12/3 は出演メンバーが出た
+  const second = buildAllShows([cast(2, ['C'], 'monthly'), cast(3, ['E', 'F'], 'top')], [sched(3, '「RESET」公演')]);
+  const merged = updateAllShows(previous, second.shows, second.covered);
+  assert.deepEqual(merged.map(allFmt), ['12/1 18:30 「RESET」公演 2', '12/2 18:30 「RESET」公演 2', '12/3 18:30 「RESET」公演 2']);
+  assert.equal(merged[0].applyUrl, 'https://akb48.zaiko.io/ja/e/1201');
+  assert.deepEqual(merged[1].cast, ['C', 'D']);
+  assert.deepEqual(merged[2].cast, ['E', 'F']);
+  // 時刻が分からなかった公演に時刻が付いたら、前回の終日の予定は置き換える
+  const noTime = buildAllShows([{ ...cast(5, ['A'], 'single'), hour: null, minute: null }], []);
+  const timed = buildAllShows([cast(5, ['A'], 'single')], []);
+  assert.deepEqual(updateAllShows(updateAllShows([], noTime.shows, noTime.covered), timed.shows, timed.covered).map(allFmt), ['12/5 18:30 「RESET」公演 1']);
+});
+
+test('全公演カレンダー: 予定名は公演名【生誕祭】、メモに出演メンバー全員・申込・出典、UIDは公演ごとに固定', () => {
+  const shows = [
+    { year: 2026, month: 12, day: 23, hour: 18, minute: 30, title: '「手をつなぎながら」公演', tag: '田中沙友利 生誕祭', cast: ['田中沙友利', '伊藤百花', '奥本カイリ'], memberUnknown: false, applyUrl: 'https://akb48.zaiko.io/ja/e/t1223', sourceUrl: 'https://www.akb48.co.jp/' },
+    { year: 2026, month: 12, day: 28, hour: 18, minute: 30, title: '「RESET」公演', tag: null, cast: [], memberUnknown: true, applyUrl: null, sourceUrl: 'https://www.akb48.co.jp/theater' },
+  ];
+  const opts = { durationMinutes: config.durationMinutes, location: config.location, now: today };
+  const ics = buildAllShowsIcs(config.allShowsCalendar, shows, opts);
+  const text = ics.replace(/\r\n /g, '');
+  assert.match(text, /X-WR-CALNAME:AKB48 劇場公演（全公演）/);
+  assert.match(text, /SUMMARY:「手をつなぎながら」公演【田中沙友利 生誕祭】\r\n/);
+  assert.match(text, /SUMMARY:「RESET」公演\r\n/);
+  assert.match(text, /DESCRIPTION:出演メンバー: 田中沙友利・伊藤百花・奥本カイリ\\n申込: https:\/\/akb48\.zaiko\.io\/ja\/e\/t1223\\n出典: https:\/\/www\.akb48\.co\.jp\/\\n※出演メンバーは変更になる場合があります/);
+  assert.match(text, /DESCRIPTION:出演メンバー未発表\\n出典: https:\/\/www\.akb48\.co\.jp\/theater\\n※出演メンバーは変更になる場合があります/);
+  assert.match(text, /DTSTART:20261223T093000Z\r\nDTEND:20261223T113000Z/);
+  assert.equal((text.match(/LOCATION:AKB48劇場（ドン・キホーテ秋葉原店8F）/g) ?? []).length, 2);
+  assert.ok(ics.split('\r\n').every((l) => Buffer.byteLength(l) <= 75));
+  // 出演メンバーや生誕祭が変わっても、表記ゆれのある公演名でも UID は同じ
+  const uid = (s) => buildAllShowsIcs(config.allShowsCalendar, [s], opts).replace(/\r\n /g, '').match(/UID:(.+)/)[1];
+  assert.equal(uid(shows[0]), uid({ ...shows[0], tag: null, cast: ['A'] }));
+  assert.equal(uid({ ...shows[0], title: '「16期生デビュー10周年公演」公演' }), uid({ ...shows[0], title: '16期生デビュー10周年公演' }));
+  assert.notEqual(uid(shows[0]), uid({ ...shows[0], hour: 13, minute: 0 }));
+  assert.match(uid(shows[1]), /^all-20261228-1830-/);
+});
+
+test('全公演カレンダーの色は推しメンのカレンダー・申込締切カレンダーと違う', () => {
+  const colors = [...config.calendars.map((c) => c.color), config.deadlineCalendar.color].map((c) => c.toUpperCase());
+  assert.ok(!colors.includes(config.allShowsCalendar.color.toUpperCase()));
+  assert.equal(config.allShowsCalendar.id, 'all-shows');
+});
+
+test('全公演: 「公演内容未定」（00:00）は終日の予定にし、公演名が決まったらその日の古い予定は消す', () => {
+  const top = 'https://www.akb48.co.jp/';
+  const first = buildAllShows([], [{ year: 2026, month: 12, day: 28, hour: 0, minute: 0, title: '公演内容未定', sourceUrl: top }]);
+  assert.deepEqual(first.shows.map(allFmt), ['12/28 --:-- 公演内容未定 未発表']);
+  const previous = updateAllShows([], first.shows, first.covered);
+  const second = buildAllShows([], [{ year: 2026, month: 12, day: 28, hour: 18, minute: 30, title: '「RESET」公演', sourceUrl: top }]);
+  assert.deepEqual(updateAllShows(previous, second.shows, second.covered).map(allFmt), ['12/28 18:30 「RESET」公演 未発表']);
+});
+
+test('全公演: 出演メンバーが読めない公演は、推しメンのカレンダーの記録（events.json）の出演メンバー全員で補う', () => {
+  const { shows, covered } = buildAllShows([], [
+    { year: 2026, month: 12, day: 9, hour: 18, minute: 30, title: '「ここからだ」公演', sourceUrl: 'https://www.akb48.co.jp/' },
+    { year: 2026, month: 12, day: 10, hour: 18, minute: 30, title: '「RESET」公演', sourceUrl: 'https://www.akb48.co.jp/' },
+  ]);
+  const events = [
+    { year: 2026, month: 12, day: 9, hour: 18, minute: 30, title: '「ここからだ」公演', members: ['伊藤百花'], cast: ['A', '伊藤百花', 'B'], applyUrl: 'https://akb48.zaiko.io/ja/e/k1209', tag: null, sourceUrl: 'https://www.akb48.co.jp/' },
+    { year: 2026, month: 12, day: 10, hour: null, minute: null, title: '握手会', members: ['伊藤百花'], kind: 'event', cast: ['X'] },
+  ];
+  const merged = updateAllShows([], shows, covered, events);
+  assert.deepEqual(merged.map(allFmt), ['12/9 18:30 「ここからだ」公演 3', '12/10 18:30 「RESET」公演 未発表']);
+  assert.deepEqual(merged[0].cast, ['A', '伊藤百花', 'B']);
+  assert.equal(merged[0].applyUrl, 'https://akb48.zaiko.io/ja/e/k1209');
+});
+
+test('全公演: 開演時刻つきで読めた但し書き（「<2回目> 17:30開演 女性限定公演」）はその回にだけ付ける', () => {
+  const cast = (hour, minute) => ({ year: 2026, month: 12, day: 6, hour, minute, title: '「ここからだ」公演', names: ['A'], applyUrl: null, deadlines: [], tag: '<2回目> 17:30開演 女性限定公演', kind: 'single', sourceUrl: '' });
+  const { shows } = buildAllShows([cast(13, 0), cast(17, 30)], []);
+  assert.deepEqual(shows.map(allFmt), ['12/6 13:00 「ここからだ」公演 1', '12/6 17:30 「ここからだ」公演【女性限定公演】 1']);
 });
