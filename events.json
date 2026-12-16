@@ -1586,7 +1586,7 @@
         "田中沙友利",
         "渡邉葵心"
       ],
-      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/501885961",
+      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/503021613",
       "applyUrl": "https://akb48.zaiko.io/e/2026-1224-1830",
       "deadlines": [
         {
@@ -1606,7 +1606,15 @@
           "minute": 0
         }
       ],
-      "lobby": null,
+      "lobby": {
+        "label": "お見送り参加権付きロビー観覧チケット(1,800円)",
+        "year": 2026,
+        "month": 12,
+        "day": 21,
+        "hour": 16,
+        "minute": 0,
+        "lobby": true
+      },
       "tag": null
     },
     {
