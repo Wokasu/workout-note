@@ -703,6 +703,21 @@
       "sourceUrl": "https://www.akb48.co.jp/",
       "applyUrl": null,
       "tag": null
+    },
+    {
+      "year": 2027,
+      "month": 1,
+      "day": 1,
+      "hour": 15,
+      "minute": 0,
+      "title": "AKB48劇場 2027年元日公演",
+      "members": [],
+      "cast": [],
+      "memberUnknown": true,
+      "castRank": 0,
+      "sourceUrl": "https://www.akb48.co.jp/",
+      "applyUrl": null,
+      "tag": null
     }
   ]
 }
