@@ -351,9 +351,6 @@
   .bm-m:focus-visible { outline: none; stroke: var(--accent); stroke-width: 2.4; }
   .bm-line { stroke: var(--bm-outline); stroke-width: .7; fill: none; pointer-events: none; }
   @media (prefers-reduced-motion: reduce) { .bm-m { transition: none; } }
-  .bm-card { flex-direction: row; align-items: center; gap: 12px; border: 0; text-align: left; width: 100%; color: inherit; }
-  .bm-card-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 46%; max-width: 190px; flex: none; }
-  .bm-card-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .bm-figs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
   .bm-figs > div { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
   .bm-figs .bm-fig { max-width: 230px; }
@@ -392,6 +389,7 @@
   .dl-sig { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.5; }
   .dl-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--line); flex: none; margin-top: 4px; }
   .dl-sig.on .dl-dot { background: var(--bad); border-color: var(--bad); }
+  .pmc-vals { display: flex; flex-wrap: wrap; gap: 2px 12px; font-variant-numeric: tabular-nums; }
   .dl-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .dl-nums > div { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
   .dl-nums > div.ok { background: var(--good-bg); }
@@ -1750,8 +1748,6 @@ function renderHome(view) {
   const pct = prev && pick(prev) > 0 ? Math.round((pick(cur) / pick(prev) - 1) * 100) : null;
   const dl = deloadCard();
   if (dl) view.append(dl);
-  const paint = paintCard();
-  if (paint) view.append(paint);
   const chk = checkCard();
   if (chk) view.append(chk);
   view.append(monthSwitcher());
@@ -2428,7 +2424,7 @@ function deloadState() {
     for (let d = dates[0]; d <= t; d = WN.addDays(d, 1)) {
       const l = load.get(d) || 0;
       fit += (l - fit) / FIT_TAU; fat += (l - fat) / FAT_TAU;
-      series.push({ d, r: fit > 0 ? fat / fit : 0 });
+      series.push({ d, r: fit > 0 ? fat / fit : 0, fit, fat });
     }
     // 直近2週の平均どうしで比べる（その日までの14日平均の分布。デロード中の日は除く）
     series.forEach((x, i) => { if (i >= 13) x.avg14 = mean(series.slice(i - 13, i + 1).map((y) => y.r)); });
@@ -2471,7 +2467,8 @@ function deloadState() {
       }).filter(Boolean);
     }
     const stage = cur ? "deload" : fatigueHigh && perfSign ? "due" : "ok";
-    result = { series: series.slice(-56), today: series.at(-1).r, meter, usual, high, fatigueHigh, plateau, judged, stalled, downs, perfSign, stage, cur, lastDl, cycleStart, cycleDays: WN.daysBetween(cycleStart, t) + 1, after };
+    // グラフ用は直近1年。記録を始めた最初の42日は、フィットネスが0から貯まる途中で実際の状態を表さないので外す
+    result = { series: (series.length > FIT_TAU + 14 ? series.slice(FIT_TAU) : series).slice(-365), today: series.at(-1).r, meter, usual, high, fatigueHigh, plateau, judged, stalled, downs, perfSign, stage, cur, lastDl, cycleStart, cycleDays: WN.daysBetween(cycleStart, t) + 1, after };
   }
   deloadCache = { src: S.workouts, day: t, key, result };
   return result;
@@ -2506,10 +2503,10 @@ function deloadDates(dl, idp) {
   return h("div", { class: "row", style: "gap:6px;flex-wrap:wrap" }, inp("start", "デロードの開始日"), h("span", {}, "〜"), inp("end", "デロードの終了日"));
 }
 
-// 疲労メーターの小さなグラフ（直近8週。点線は「高い」の目安、帯はデロード期間）
+// 疲労度（疲労 ÷ フィットネス）の推移。点線は「高い」の目安、帯はデロード期間
 function meterChart(D) {
-  const W = 320, H = 80, L = 4, R = W - 4, T = 6, B = H - 16, ss = D.series;
-  const svg = s("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "疲労メーターの推移（直近8週）" });
+  const W = 320, H = 80, L = 4, R = W - 4, T = 6, B = H - 16, ss = D.series.slice(-(S.pmcDays || 56));
+  const svg = s("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "疲労度の推移" });
   const top = Math.max(1.6, ...ss.map((x) => x.r)), X = (i) => L + (i / Math.max(1, ss.length - 1)) * (R - L), Y = (v) => B - (v / top) * (B - T);
   ss.forEach((x, i) => { if (inDeload(x.d)) s("rect", { x: X(i) - (R - L) / ss.length / 2, y: T, width: (R - L) / ss.length + 0.5, height: B - T, style: "fill:var(--good-bg)" }, svg); });
   s("line", { x1: L, x2: R, y1: Y(1), y2: Y(1), class: "grid" }, svg);
@@ -2518,6 +2515,73 @@ function meterChart(D) {
   s("text", { x: L, y: H - 3 }, svg).textContent = WN.shortDate(ss[0].d);
   s("text", { x: R, y: H - 3, "text-anchor": "end" }, svg).textContent = "今日";
   return svg;
+}
+
+// フィットネス疲労理論のグラフ。上段＝フィットネスと疲労、下段＝パフォーマンス（フィットネス − 疲労）。なぞるとその日の値が出る
+const PMC_RANGES = [[56, "8週"], [182, "半年"], [365, "1年"]];
+function pmcChart(D) {
+  const ss = D.series.slice(-(S.pmcDays || 56)), n = ss.length;
+  const W = 320, H = 232, L = 30, R = W - 6, T1 = 16, B1 = 124, T2 = 150, B2 = 208;
+  const svg = s("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "フィットネス・疲労・パフォーマンスの推移" });
+  const X = (i) => L + (i / Math.max(1, n - 1)) * (R - L), step = (R - L) / Math.max(1, n - 1);
+  ss.forEach((x, i) => { if (inDeload(x.d)) s("rect", { x: X(i) - step / 2, y: T1, width: step + 0.5, height: B2 - T1, style: "fill:var(--good-bg)" }, svg); });
+  // 上段：フィットネスと疲労（同じ目盛り）
+  const top = Math.max(1, ...ss.map((x) => Math.max(x.fit, x.fat))), st = niceStep(top, 3), max = Math.ceil(top / st) * st;
+  const Y1 = (v) => B1 - (v / max) * (B1 - T1);
+  s("text", { x: L, y: T1 - 6, class: "label-strong" }, svg).textContent = "フィットネスと疲労";
+  for (let v = 0; v <= max + 1e-9; v += st) {
+    s("line", { x1: L, x2: R, y1: Y1(v), y2: Y1(v), class: v ? "grid" : "axis" }, svg);
+    s("text", { x: L - 4, y: Y1(v) + 3, "text-anchor": "end" }, svg).textContent = axisLabel(v);
+  }
+  const line = (get, color, w) => s("path", { d: ss.map((x, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y1(get(x)).toFixed(1)}`).join(" "), style: `fill:none;stroke:${color};stroke-width:${w};stroke-linejoin:round` }, svg);
+  line((x) => x.fat, "var(--bad)", 1.6);
+  line((x) => x.fit, "var(--p-chest)", 2.4);
+  // 下段：パフォーマンス（0より上＝疲労が抜けて力を出しやすい）
+  const perf = ss.map((x) => x.fit - x.fat), pm = Math.max(1, ...perf.map((v) => Math.abs(v))), ps = niceStep(pm, 2), pmax = Math.ceil(pm / ps) * ps;
+  const mid = (T2 + B2) / 2, Y2 = (v) => mid - (v / pmax) * ((B2 - T2) / 2);
+  s("text", { x: L, y: T2 - 6, class: "label-strong" }, svg).textContent = "パフォーマンス（フィットネス − 疲労）";
+  for (const v of [pmax, 0, -pmax]) {
+    s("line", { x1: L, x2: R, y1: Y2(v), y2: Y2(v), class: v ? "grid" : "axis" }, svg);
+    s("text", { x: L - 4, y: Y2(v) + 3, "text-anchor": "end" }, svg).textContent = v > 0 ? `+${axisLabel(v)}` : v < 0 ? `−${axisLabel(-v)}` : "0";
+  }
+  const bw = Math.max(0.8, step * 0.8);
+  perf.forEach((v, i) => { const y = Y2(Math.max(0, v)), h2 = Math.abs(Y2(v) - mid); if (h2 > 0.2) s("rect", { x: X(i) - bw / 2, y, width: bw, height: h2, style: "fill:var(--good);opacity:.3" }, svg); });
+  s("path", { d: perf.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y2(v).toFixed(1)}`).join(" "), style: "fill:none;stroke:var(--good);stroke-width:1.8;stroke-linejoin:round" }, svg);
+  s("text", { x: L, y: H - 6 }, svg).textContent = WN.shortDate(ss[0].d);
+  s("text", { x: R, y: H - 6, "text-anchor": "end" }, svg).textContent = "今日";
+  // なぞる：その日の値
+  const sel = ss.findIndex((x) => x.d === S.pmcSel);
+  if (sel >= 0) s("line", { x1: X(sel), x2: X(sel), y1: T1, y2: B2, style: "stroke:var(--ink-2);stroke-width:1" }, svg);
+  const hit = s("rect", { x: 0, y: 0, width: W, height: H, fill: "transparent" }, svg);
+  const pick = (e) => {
+    const b = svg.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round((((e.clientX - b.left) / b.width) * W - L) / step)));
+    if (ss[i].d !== S.pmcSel) { S.pmcSel = ss[i].d; render(); }
+  };
+  hit.addEventListener("pointerdown", pick);
+  hit.addEventListener("pointermove", (e) => { if (e.buttons || e.pointerType === "mouse") pick(e); });
+  return svg;
+}
+function pmcSection(D) {
+  const mode = S.pmcMode || "pmc", ss = D.series, x = ss.find((y) => y.d === S.pmcSel) || ss.at(-1);
+  const seg = (label, items, cur, set) => h("div", { class: "seg", role: "group", "aria-label": label }, items.map(([k, l]) => h("button", { type: "button", "aria-pressed": String(cur === k), onclick: () => { set(k); render(); } }, l)));
+  const out = [
+    seg("グラフの種類", [["pmc", "フィットネス・疲労"], ["ratio", "疲労度の推移"]], mode, (k) => (S.pmcMode = k)),
+    seg("期間", PMC_RANGES.filter(([d]) => d === 56 || ss.length > d * 0.6), S.pmcDays || 56, (d) => { S.pmcDays = d; S.pmcSel = null; }),
+  ];
+  if (mode === "ratio") {
+    out.push(meterChart(D), h("div", { class: "muted" }, "線はその日の疲労度（疲労 ÷ フィットネス。1.0 がいつもどおり）。点線は2週平均の高めの目安、緑の帯はデロード期間。"));
+    return out;
+  }
+  const perf = x.fit - x.fat;
+  out.push(h("div", { class: "readout", "aria-live": "polite" },
+    h("b", {}, x.d === today() ? "今日" : WN.formatDateJa(x.d)),
+    h("div", { class: "pmc-vals" },
+      h("span", {}, h("i", { class: "k", c: "var(--p-chest)" }), `フィットネス ${x.fit.toFixed(1)}`),
+      h("span", {}, h("i", { class: "k", c: "var(--bad)" }), `疲労 ${x.fat.toFixed(1)}`),
+      h("span", {}, h("i", { class: "k", c: "var(--good)" }), `パフォーマンス ${perf >= 0 ? "+" : "−"}${Math.abs(perf).toFixed(1)}`),
+      h("span", {}, `疲労度 ${x.r.toFixed(2)}`))));
+  out.push(pmcChart(D), h("div", { class: "muted" }, "単位は1日あたりの「効いたセット分」（種目ごとのダメージ設定で数えた量）です。フィットネスは42日、疲労は7日でならした平均。パフォーマンスがプラスのときは、疲労が抜けて力を出しやすい状態の目安です（デロード明けに上がります）。グラフをなぞると、その日の値が出ます。緑の帯はデロード期間。"));
+  return out;
 }
 
 function deloadCard() {
@@ -2550,7 +2614,7 @@ function deloadCard() {
   }
   if (D.after?.length) card.append(h("div", { class: "flabel" }, `デロード明けの戻り（${D.after.filter((a) => a.back).length} / ${D.after.length} 種目がデロード前の水準）`),
     D.after.map((a) => h("div", { class: "row", style: "justify-content:space-between;font-size:13px" }, h("span", {}, a.name), h("span", { class: "num", style: `font-size:15px;color:var(${a.back ? "--good" : "--ink-2"})` }, `${WN.round1(a.before)} → ${WN.round1(a.after)}kg`))));
-  card.append(meterChart(D), h("div", { class: "muted" }, "線はその日の疲労度（疲労 ÷ フィットネス。1.0 がいつもどおり）。点線は2週平均の高めの目安、緑の帯はデロード期間。量は全身ぬりえと同じ効いたセット分で数えています。"));
+  card.append(...pmcSection(D), h("button", { class: "linkish", type: "button", onclick: () => { openPaint(); document.getElementById("bm-hits")?.scrollIntoView({ block: "start" }); } }, "量の数え方（種目ごとのダメージ設定）を見る・直す ›"));
   if (D.cur) card.append(h("div", { class: "flabel" }, "期間（日付を押すと直せます）"), deloadDates(D.cur, "dl-cur"));
   card.append(D.cur
     ? h("button", { class: "btn secondary small", type: "button", disabled: !S.db, onclick: () => endDeload(D.cur) }, "デロードを今日で終える")
@@ -4480,19 +4544,6 @@ function bodyFigure(side, M, { sel = null, onPick = null, label } = {}) {
   return svg;
 }
 
-// ホームの小さなカード（直近7日）
-function paintCard() {
-  if (!S.workouts.length) return null;
-  const end = today(), R = paintWeek(WN.addDays(end, -6), end);
-  return h("button", { class: "card bm-card", type: "button", onclick: () => openPaint() },
-    h("div", { class: "bm-card-figs" }, bodyFigure("front", R.m, { label: "直近7日の塗り具合（前）" }), bodyFigure("back", R.m, { label: "直近7日の塗り具合（後ろ）" })),
-    h("div", { class: "bm-card-text" },
-      h("div", { class: "hero-label" }, "全身ぬりえ（直近7日）"),
-      h("div", { class: "hero", style: "font-size:40px" }, String(Math.round(R.avg * 100)), h("small", {}, "%")),
-      h("div", { class: "muted" }, `塗り終わり ${R.full} / ${MUSCLE_KEYS.length} 筋肉`),
-      h("span", { class: "linkish" }, "開く ›")));
-}
-
 function openPaint() { S.paint = { end: today(), sel: null, all: false, focusEx: null }; go("paint"); }
 let paintSaveTimer;
 function savePaintRules() {
@@ -4644,6 +4695,9 @@ function renderSettings(view) {
     } catch (e) { toast(e?.message && !e.code ? e.message : storeErrorText(e)); }
     fileIn.value = "";
   });
+  view.append(h("div", { class: "card" }, h("h2", { class: "card-title", style: "color:var(--ink);font-size:15px" }, "全身ぬりえ・ダメージ設定"),
+    h("div", { class: "sub" }, "直近7日の塗り具合と、種目ごとにどの筋肉にどれだけ効くか（疲労度の量の数え方にも使います）を見て、直せます。ホームには出していません。"),
+    h("button", { class: "btn secondary", type: "button", disabled: !S.workouts.length, onclick: () => openPaint() }, "全身ぬりえを開く")));
   view.append(h("div", { class: "card" }, h("h2", { class: "card-title", style: "color:var(--ink);font-size:15px" }, "種目の管理"),
     h("div", { class: "sub" }, "部位の付け直しや、同じ種目なのに名前が違うものを1つにまとめられます（例：デッドリフトを脚にする、「デッド」と「デッドリフト」をまとめる）。各種目の「編集」から、全身ぬりえのダメージ設定も直せます。"),
     h("button", { class: "btn secondary", type: "button", disabled: !S.db || (!S.workouts.length && !(S.exRules.custom || []).length), onclick: openExercises }, "種目の一覧を開く")));
