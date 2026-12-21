@@ -4398,55 +4398,73 @@ const GRADE_CYCLE = ["x", "l", "m", "s", "n"];
 const PAINT_TARGETS = [8, 10, 15, 20];
 
 // 種目名から効き方の初期値を決める（上から順に見て、最初に当てはまったもの）
+// タイプごとに主役の筋肉の強さをそろえる：フリーウェイト・自重の複合関節＝極大、マシン（スミス・ケーブル含む）の複合関節＝大、そのほか＝中
+// c：複合関節（フリーのときの値を書く。マシンなら1段下げる）　i：そのほか（主役は中、補助は小）
 const HIT_RULES = [
-  [/アブダクション|アブダクター|脚パカ|外転/, { glutes: "l" }],
-  [/アダクション|アダクター|内転/, { adductor: "x" }],
-  [/ツイスト|サイドベント|オブリーク|腹斜/, { oblique: "x", abs: "m" }],
-  [/プランク|体幹/, { abs: "l", oblique: "l" }],
-  [/腹|アブ|クランチ|シットアップ|レッグレイズ|ロールアウト|ドラゴンフラッグ|\babs\b|crunch/i, { abs: "x", oblique: "m" }],
-  [/カーフ|calf/i, { calves: "x" }],
-  [/レッグカール|ハムカール|leg\s*curl/i, { hams: "x", calves: "s" }],
-  [/レッグエクステンション|leg\s*ext/i, { quads: "x" }],
-  [/レッグプレス|leg\s*press/i, { quads: "x", glutes: "l", adductor: "m", hams: "s" }],
-  [/ルーマニアン|RDL|スティッフ/i, { hams: "x", glutes: "l", erector: "l", forearm: "s" }],
-  [/バックエクステンション|ハイパーエクステンション/, { erector: "x", glutes: "m", hams: "m" }],
-  [/デッド|deadlift/i, { erector: "x", glutes: "l", hams: "l", traps: "m", forearm: "m", quads: "s" }],
-  [/ブルガリアン|ランジ|スプリットスクワット|lunge/i, { glutes: "x", quads: "l", adductor: "m", hams: "s" }],
-  [/スクワット|ハック|squat/i, { quads: "x", glutes: "l", adductor: "m", erector: "m", hams: "s" }],
-  [/ヒップスラスト|ヒップリフト|グルート|ヒップエクステンション/, { glutes: "x", hams: "m" }],
-  [/クローズ|ナロー/, { triceps: "x", chest: "l", delt_f: "m" }],
-  [/フライ|ペック|クロスオーバー|fly/i, { chest: "x", delt_f: "s" }],
-  [/ディップス|dips/i, { triceps: "x", chest: "l", delt_f: "m" }],
-  [/プッシュアップ|腕立て/, { chest: "l", triceps: "m", delt_f: "m" }],
-  [/チンニング|懸垂|プルアップ|chin|pull-?up/i, { lats: "x", biceps: "l", traps: "m", forearm: "m", delt_r: "s" }],
-  [/ラットプル|プルダウン|pulldown/i, { lats: "x", biceps: "m", traps: "s", delt_r: "s" }],
-  [/プルオーバー|ラットフレクサー|pullover/i, { lats: "x", chest: "s" }],
-  [/シュラッグ|shrug/i, { traps: "x", forearm: "s" }],
-  [/アップライト/, { delt_s: "l", traps: "l", biceps: "s" }],
-  [/ロー$|ロウ|ロー[（(\s]|ローイング|row/i, { lats: "l", traps: "l", delt_r: "m", biceps: "m", erector: "s" }],
-  [/リア|フェイスプル|リバースフライ/, { delt_r: "x", traps: "m" }],
-  [/サイドレイズ|ラテラル|lateral/i, { delt_s: "x", traps: "s" }],
-  [/フロントレイズ/, { delt_f: "x" }],
-  [/三頭|トライセプス|プッシュダウン|フレンチ|スカル|キックバック|tricep/i, { triceps: "x" }],
-  [/ショルダープレス|ミリタリー|オーバーヘッドプレス|OHP/i, { delt_f: "x", delt_s: "l", triceps: "m" }],
-  [/^(?!.*カール).*(インクライン|デクライン|ベンチ|チェストプレス|スミス|ダンベルプレス|bench)/i, { chest: "x", delt_f: "l", triceps: "m" }],
-  [/ハンマー/, { biceps: "l", forearm: "l" }],
-  [/リストカール|前腕|グリップ/, { forearm: "x" }],
-  [/カール|二頭|バイセップ|バイソレーター|curl/i, { biceps: "x", forearm: "m" }],
+  [/アブダクション|アブダクター|脚パカ|外転/, "i", { glutes: "m" }],
+  [/アダクション|アダクター|内転/, "i", { adductor: "m" }],
+  [/ツイスト|サイドベント|オブリーク|腹斜/, "i", { oblique: "m", abs: "s" }],
+  [/プランク|体幹/, "i", { abs: "m", oblique: "m" }],
+  [/腹|アブドミナル|アブローラー|クランチ|シットアップ|レッグレイズ|ロールアウト|ドラゴンフラッグ|\babs\b|crunch/i, "i", { abs: "m", oblique: "s" }],
+  [/カーフ|calf/i, "i", { calves: "m" }],
+  [/レッグカール|ハムカール|ハムフレクサー|leg\s*curl/i, "i", { hams: "m", calves: "s" }],
+  [/レッグエクステンション|leg\s*ext/i, "i", { quads: "m" }],
+  [/レッグプレス|leg\s*press/i, "c", { quads: "x", glutes: "l", adductor: "m", hams: "s" }],
+  [/ルーマニアン|RDL|スティッフ|スティフ/i, "c", { hams: "x", glutes: "l", erector: "l", forearm: "s" }],
+  [/バックエクステンション|ハイパーエクステンション/, "i", { erector: "m", glutes: "s", hams: "s" }],
+  [/デッド|deadlift/i, "c", { erector: "x", glutes: "x", hams: "l", traps: "m", forearm: "m", quads: "s" }],
+  [/ブルガリアン|ランジ|スプリットスクワット|lunge/i, "c", { glutes: "x", quads: "l", adductor: "m", hams: "s" }],
+  [/スクワット|ハック|squat/i, "c", { quads: "x", glutes: "l", adductor: "m", erector: "m", hams: "s" }],
+  [/ヒップスラスト|ヒップリフト|グルート/, "c", { glutes: "x", hams: "m" }],
+  [/ベンチディップス/, "i", { triceps: "m", chest: "s", delt_f: "s" }],
+  [/三頭|トライセ|プレスダウン|プッシュダウン|フレンチ|スカル|キックバック|tricep/i, "i", { triceps: "m" }],
+  [/鈴木|クローズ|クロスグリップ|ナロー/, "c", { triceps: "x", chest: "l", delt_f: "m" }],
+  [/フライ|ペック|クロスオーバー|fly/i, "i", { chest: "m", delt_f: "s" }],
+  [/ディップス|dips/i, "c", { triceps: "x", chest: "l", delt_f: "m" }],
+  [/プッシュアップ|腕立て/, "c", { chest: "x", delt_f: "l", triceps: "m" }],
+  [/チンニング|懸垂|プルアップ|chin|pull-?up/i, "c", { lats: "x", biceps: "l", traps: "m", forearm: "m", delt_r: "s" }],
+  [/プルオーバー|pullover/i, "i", { lats: "m", chest: "s" }],
+  [/ラットプル|プルダウン|ラットフレクサー|DVGプル|pulldown/i, "c", { lats: "x", biceps: "m", traps: "s", delt_r: "s" }],
+  [/サイドリアシュラッグレイズ/, "i", { delt_s: "m", delt_r: "m", traps: "s" }],
+  [/シュラッグ.*ロウ|僧帽.*ロウ/, "c", { traps: "x", lats: "m", delt_r: "m", forearm: "s" }],
+  [/シュラッグ|shrug/i, "i", { traps: "m", forearm: "s" }],
+  [/アップライト/, "c", { delt_s: "x", traps: "l", biceps: "s" }],
+  [/ロー$|ロウ|ロー[（(\s]|ローイング|row/i, "c", { lats: "x", traps: "l", delt_r: "m", biceps: "m", erector: "s" }],
+  [/リアデルト|リアレイズ|リアフライ|フェイスプル|リバースフライ/, "i", { delt_r: "m", traps: "s" }],
+  [/Yレイズ/i, "i", { delt_s: "m", delt_f: "s", delt_r: "s" }],
+  [/サイドレイズ|ラテラル|lateral/i, "i", { delt_s: "m", traps: "s" }],
+  [/フロントレイズ/, "i", { delt_f: "m" }],
+  [/ショルダープレス|ミリタリー|オーバーヘッドプレス|フロントプレス|OHP/i, "c", { delt_f: "x", delt_s: "l", triceps: "m" }],
+  [/リストカール|前腕|グリップ/, "i", { forearm: "m" }],
+  [/カール|二頭|バイセップ|バイソレーター|curl/i, "i", { biceps: "m", forearm: "s" }],
+  [/インクライン|デクライン|ベンチ|チェストプレス|スミス|ダンベルプレス|ラーセン|かまぼこ|incline|bench/i, "c", { chest: "x", delt_f: "l", triceps: "m" }],
 ];
-// 名前で決まらないときは部位から
+// マシン・スミス・ケーブル（ジムのメーカー名や機種名も含む）
+const MACHINE = /マシン|スミス|ケーブル|プーリー|プルダウン|ラットプル|フレクサー|レッグプレス|ハック|レバレッジ|ベルトスクワット|アシスト|ハイロー|チェストプレス|チェストサポート|シュラッグ.*ロウ|ドリアン|ハンマー|ノーチラス|アイキャリアン|かまぼこ|フレックス|ストライブ|strive|evo|DVG|TECA|flex/i;
+const MACHINE_STEP = { x: "l", l: "m", m: "m", s: "s", n: "n" };
+// 名前で決まらないときは部位から（そのほか＝中）
 const HIT_BY_PART = {
-  chest: { chest: "l", delt_f: "m", triceps: "s" },
-  back: { lats: "l", traps: "m", delt_r: "s", biceps: "s" },
-  legs: { quads: "l", glutes: "m", hams: "m" },
-  shoulders: { delt_f: "m", delt_s: "l", delt_r: "m" },
-  arms: { biceps: "m", triceps: "m", forearm: "s" },
-  abs: { abs: "l", oblique: "m" },
+  chest: { chest: "m", delt_f: "s", triceps: "s" },
+  back: { lats: "m", traps: "s", biceps: "s" },
+  legs: { quads: "m", glutes: "s", hams: "s" },
+  shoulders: { delt_s: "m", delt_f: "s", delt_r: "s" },
+  arms: { biceps: "s", triceps: "s", forearm: "s" },
+  abs: { abs: "m", oblique: "s" },
 };
-function defaultHits(name, part) {
-  for (const [re, hit] of HIT_RULES) if (re.test(name)) return hit;
-  return HIT_BY_PART[part] || {};
+// free：フリーの複合関節　machine：マシンの複合関節　other：そのほか
+function hitType(name) {
+  const r = HIT_RULES.find(([re]) => re.test(name));
+  return !r || r[1] === "i" ? "other" : MACHINE.test(name) ? "machine" : "free";
 }
+function defaultHits(name, part) {
+  const r = HIT_RULES.find(([re]) => re.test(name));
+  if (!r) return HIT_BY_PART[part] || {};
+  let hit = r[2];
+  // 肩の種目として登録したスミスのプレスは、胸ではなく肩のプレスとして扱う
+  if (part === "shoulders" && hit.chest === "x") hit = { delt_f: "x", delt_s: "l", triceps: "m" };
+  return hitType(name) === "machine" ? Object.fromEntries(Object.entries(hit).map(([k, g]) => [k, MACHINE_STEP[g]])) : hit;
+}
+const HIT_TYPE_LABEL = { free: "フリーの複合関節", machine: "マシンの複合関節", other: "そのほか" };
 // その種目の効き方：自分で直したものがあればそれ、なければ初期値
 const hitsFor = (name, part) => S.exRules.hits?.[name] || defaultHits(name, part);
 
@@ -4569,7 +4587,7 @@ function hitEditor(name, part, { focus = false, showName = true } = {}) {
   addSel?.addEventListener("change", () => { if (addSel.value) { hitAdding = null; setHit(name, part, addSel.value, "m"); } });
   return h("div", { class: "bm-ex" + (focus ? " focus" : ""), id: hitId(name) },
     h("div", { class: "row", style: "gap:6px;flex-wrap:wrap" }, showName ? h("b", {}, name) : null, showName ? tag(part) : null,
-      custom ? h("button", { class: "linkish", type: "button", disabled: !S.db, onclick: () => resetHits(name) }, "初期値に戻す") : h("span", { class: "muted" }, "初期値（名前から自動で設定）")),
+      custom ? h("button", { class: "linkish", type: "button", disabled: !S.db, onclick: () => resetHits(name) }, "初期値に戻す") : h("span", { class: "muted" }, `初期値（${HIT_TYPE_LABEL[hitType(name)]}）`)),
     h("div", { class: "bm-chips" },
       Object.entries(hit).map(([mu, g]) => h("button", { type: "button", class: "bm-g", "data-g": g, disabled: !S.db, "aria-label": `${name}の${MUSCLES[mu]?.label || mu}：${GRADE[g]?.label}（タップで変更）`,
         onclick: () => setHit(name, part, mu, GRADE_CYCLE[(GRADE_CYCLE.indexOf(g) + 1) % GRADE_CYCLE.length]) }, `${MUSCLES[mu]?.label || mu} ${GRADE[g]?.label || g}`)),
@@ -4654,7 +4672,7 @@ function renderPaint(view) {
   for (const w of S.workouts) if (w.date >= start && w.date <= P.end) for (const ex of w.exercises) if (!names7.has(ex.name)) names7.set(ex.name, ex.part);
   const list = P.all ? exerciseCatalog().map((c) => [c.name, c.part]) : [...names7];
   view.append(h("div", { class: "card", id: "bm-hits" }, h("h2", { class: "card-title", style: "color:var(--ink);font-size:15px" }, "種目ごとのダメージ設定"),
-    h("div", { class: "sub" }, "種目ごとに、どの筋肉にどれだけ効くかを決めます。札をタップすると 極大 → 大 → 中 → 小 → なし の順に変わり、すぐ保存されて全身図に反映されます。設定 →「種目の管理」の各種目の「編集」からも直せます。"),
+    h("div", { class: "sub" }, "種目ごとに、どの筋肉にどれだけ効くかを決めます。初期値は、主役の筋肉がフリーウェイト・自重の複合関節で極大、マシン（スミス・ケーブル含む）の複合関節で大、そのほかは中です。札をタップすると 極大 → 大 → 中 → 小 → なし の順に変わり、すぐ保存されて全身図に反映されます。設定 →「種目の管理」の各種目の「編集」からも直せます。"),
     gradeGuide(),
     h("div", { class: "seg", role: "group", "aria-label": "表示する種目" }, [[false, "この7日の種目"], [true, "すべての種目"]].map(([k, l]) => h("button", { type: "button", "aria-pressed": String(P.all === k), onclick: () => { P.all = k; render(); } }, l))),
     list.length ? list.map(([name, part]) => hitEditor(name, part, { focus: P.focusEx === name })) : h("div", { class: "muted" }, "この7日間の記録はまだありません。")));
