@@ -1753,10 +1753,10 @@ function changeSetRange(p, i, value) {
   savePaintRules(); render();
 }
 function partSetsCard(isKg, unit, mNum) {
-  const mode = S.partMode || "7", shown = S.part === "all" ? WN.BODY_PARTS : [S.part];
+  const mode = S.partMode || "30", shown = S.part === "all" ? WN.BODY_PARTS : [S.part];
   const card = h("div", { class: "card" },
-    h("div", { class: "card-head" }, h("h2", { class: "card-title" }, mode === "month" ? (isKg ? "部位別ボリューム" : "部位別セット数") : "部位別：足りている？"), h("span", { class: "muted" }, mode === "month" ? `${mNum}月・${unit}` : "週のセット数")),
-    h("div", { class: "seg", role: "group", "aria-label": "部位別の表示" }, [["7", "直近7日"], ["28", "4週の平均"], ["month", "月の合計"]].map(([k, l]) => h("button", { type: "button", "aria-pressed": String(mode === k), onclick: () => { S.partMode = k; render(); } }, l))));
+    h("div", { class: "card-head" }, h("h2", { class: "card-title" }, mode === "month" ? (isKg ? "部位別ボリューム" : "部位別セット数") : "部位別：足りている？"), h("span", { class: "muted" }, mode === "month" ? `${mNum}月・${unit}` : mode === "7" ? "直近7日のセット数" : "1週間あたりの平均セット数")),
+    h("div", { class: "seg", role: "group", "aria-label": "部位別の表示" }, [["30", "直近30日"], ["7", "直近7日"], ["month", "月の合計"]].map(([k, l]) => h("button", { type: "button", "aria-pressed": String(mode === k), onclick: () => { S.partMode = k; render(); } }, l))));
   if (mode === "month") {
     const per = WN.partVolumes(S.workouts, `${S.month}-01`, `${WN.shiftMonth(S.month, 1)}-01`, S.measure);
     const max = Math.max(...shown.map((p) => per[p]), 1);
