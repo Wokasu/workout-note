@@ -1736,7 +1736,43 @@ function monthSwitcher() {
 // ===== ホーム =====
 // 部位ごとの週のセット数が、目安の範囲に対して足りないか・適量か・多いか。kg は部位どうしで比べられないのでセット数で見る
 const DEFAULT_SET_RANGE = [10, 20];
-const setRange = (p) => S.exRules.setRange?.[p] || DEFAULT_SET_RANGE;
+// 自分の記録から出す目安。4週ごとの区切りを1週ずつずらして、その部位の種目の推定1RM が前の4週より1%以上伸びた時期
+// （複数の種目の中央値）を集め、そのときの週のセット数の真ん中半分（25〜75%）を「伸びた時期の量」とする。
+// 量と伸びの関係ははっきりしないことが多いので、一般の目安（10〜20）と混ぜ、伸びた時期の記録が増えるほど自分の値に寄せる
+let ownRangeCache = null;
+function ownRanges() {
+  const end = WN.addDays(WN.weekStart(today()), -1), key = end + JSON.stringify(S.exRules.deloads || []);
+  if (ownRangeCache?.src === S.workouts && ownRangeCache.key === key) return ownRangeCache.r;
+  const r = {}, first = S.workouts.reduce((a, w) => (w.date < a ? w.date : a), end), N = Math.floor(WN.daysBetween(first, end) / 7);
+  const by = formData().by, q = (v, x) => v[Math.min(v.length - 1, Math.floor(v.length * x))];
+  for (const p of WN.BODY_PARTS) {
+    const wk = Array.from({ length: Math.max(0, N) }, (_, i) => { const e = WN.addDays(end, -7 * (N - 1 - i)), a = WN.addDays(e, -6); let dl = 0; for (let d = 0; d < 7; d++) if (inDeload(WN.addDays(a, d))) dl++; return { a, e, n: 0, dl: dl >= 4 }; });
+    for (const w of S.workouts) { const i = wk.findIndex((x) => w.date >= x.a && w.date <= x.e); if (i >= 0) for (const ex of w.exercises) if (ex.part === p) wk[i].n += countedSets(ex).length; }
+    const lifts = [...by.values()].map((L) => L.filter((x) => x.rm)).filter((L) => L.length >= 6 && L.at(-1).part === p);
+    const grew = []; let all = 0;
+    for (let i = 4; i + 4 <= wk.length; i++) {
+      const cur = wk.slice(i, i + 4), on = cur.filter((x) => !x.dl);
+      if (on.length < 3) continue;
+      const best = (L, z) => Math.max(0, ...L.filter((x) => x.date >= z[0].a && x.date <= z[3].e).map((x) => x.rm)), ch = [];
+      for (const L of lifts) { const a = best(L, wk.slice(i - 4, i)), b = best(L, cur); if (a && b && Math.abs(b / a - 1) < METHOD_CHANGE) ch.push(b / a - 1); }
+      if (!ch.length) continue;
+      all++;
+      if (medianOf(ch) >= 0.01) grew.push(mean(on.map((x) => x.n)));
+    }
+    if (grew.length < 4) { r[p] = null; continue; }
+    grew.sort((a, b) => a - b);
+    const lo = q(grew, 0.25), hi = q(grew, 0.75), m = grew.length / 4, w = m / (m + 4); // 区切りは4週ずつ重なるので、実質の件数は1/4
+    const mix = (v, g) => Math.round(v * w + g * (1 - w)), a = mix(lo, DEFAULT_SET_RANGE[0]);
+    r[p] = { range: [a, Math.max(a + 4, mix(hi, DEFAULT_SET_RANGE[1]))], lo: Math.round(lo), hi: Math.round(hi), n: grew.length, all, own: Math.round(w * 100) };
+  }
+  ownRangeCache = { src: S.workouts, key, r };
+  return r;
+}
+const setRange = (p) => S.exRules.setRange?.[p] || ownRanges()[p]?.range || DEFAULT_SET_RANGE;
+function resetSetRange(p) {
+  const r = { ...S.exRules.setRange }; delete r[p];
+  S.exRules = { ...S.exRules, setRange: r }; savePaintRules(); render();
+}
 // 直近 days 日の、1週間あたりのセット数（その部位の種目として登録したものだけ。ウォームアップは除く）
 function weeklySets(days) {
   const t = today(), from = WN.addDays(t, 1 - days), n = Object.fromEntries(WN.BODY_PARTS.map((p) => [p, 0]));
@@ -1774,11 +1810,13 @@ function partSetsCard(isKg, unit, mNum) {
         h("i", { class: "ps-fill", c: partColor(p), style: `width:${(v / top) * 100}%` })),
       h("span", { class: "v" }, WN.round1(v)), h("span", { class: "pill " + st[0] }, st[1])));
   }
-  card.append(h("div", { class: "muted" }, "枠で囲んだ範囲が週の目安です。プレスで使う三頭のような補助の分は数えていないので、腕や肩は見た目より多めに使っています。"));
-  const det = h("details", { class: "dl-list", open: S.rangeOpen || null }, h("summary", {}, "部位ごとの目安を変える（上限0で対象外）"),
+  card.append(h("div", { class: "muted" }, "枠で囲んだ範囲が週の目安で、あなたが伸びた時期の量をもとに部位ごとに決めています。プレスで使う三頭のような補助の分は数えていないので、腕や肩は見た目より多めに使っています。"));
+  const det = h("details", { class: "dl-list", open: S.rangeOpen || null }, h("summary", {}, "目安の決め方を見る・変える"),
+    h("div", { class: "muted", style: "line-height:1.6" }, "推定1RM が前の4週より1%以上伸びた時期の、週のセット数（真ん中半分）です。量と伸びの関係ははっきりしないことが多いので、一般の目安（10〜20）と混ぜ、記録が増えるほど自分の値に寄せます。数字を直すとその値で固定し、上限0で対象外になります。"),
     WN.BODY_PARTS.map((p) => {
+      const o = ownRanges()[p], fixed = !!S.exRules.setRange?.[p];
       const inp = (i, l) => { const e = h("input", { class: "in num", type: "number", inputmode: "numeric", min: "0", max: "60", id: `sr-${p}-${i}`, "aria-label": `${partLabel(p)}の${l}`, disabled: !S.db, style: "width:64px;padding:5px 6px" }); e.value = setRange(p)[i]; e.addEventListener("change", () => changeSetRange(p, i, e.value)); return e; };
-      return h("div", { class: "row", style: "gap:6px" }, h("span", { style: "width:40px" }, partLabel(p)), inp(0, "下限"), "〜", inp(1, "上限"), h("span", { class: "muted" }, "セット/週"));
+      return h("div", { class: "row", style: "gap:6px" }, h("span", { style: "width:40px" }, partLabel(p)), inp(0, "下限"), "〜", inp(1, "上限"), fixed ? h("button", { class: "linkish", type: "button", disabled: !S.db, onclick: () => resetSetRange(p) }, "自動に戻す") : h("span", { class: "muted grow" }, o ? `伸びた時期 ${o.lo}〜${o.hi}・自分の割合${o.own}%` : "記録不足（一般の目安）"));
     }));
   det.addEventListener("toggle", () => (S.rangeOpen = det.open));
   card.append(det);
@@ -1829,15 +1867,15 @@ function renderHome(view) {
   const series = [...WN.BODY_PARTS.filter((p) => S.part === "all" || p === S.part), ...(S.part === "all" && weeks.some((w) => w.byPart.other > 0) ? ["other"] : [])];
   const card = h("div", { class: "card" }, h("div", { class: "card-head" }, h("h2", { class: "card-title" }, isKg ? "週ごとの総ボリューム" : "週ごとのセット数"), h("span", { class: "muted" }, `直近8週・${unit}`)));
   if (series.length > 1) card.append(h("div", { class: "legend" }, series.map((p) => h("span", {}, h("i", { c: partColor(p === "other" ? null : p) }), p === "other" ? "未分類" : partLabel(p)))));
-  // セット数で部位を選んだときは、1部位あたりの週の目安（10〜20セット）を点線で示す
-  const refs = !isKg && S.part !== "all" ? [10, 20] : [];
+  // セット数で部位を選んだときは、1部位あたりの週の目安を点線で示す
+  const refs = !isKg && S.part !== "all" ? setRange(S.part) : [];
   card.append(stackedBars(weeks, series, refs, unit));
   const sel = S.selWeek != null ? weeks[S.selWeek] : null;
   if (sel) {
     card.append(h("div", { class: "readout" },
       h("div", {}, `${WN.shortDate(sel.start)}〜${WN.shortDate(WN.addDays(sel.start, 6))}${sel.partial ? "（途中）" : ""}　`, h("b", { class: "num", style: "font-size:15px" }, `${WN.formatKg(sel.total)} ${unit}`)),
       series.filter((p) => sel.byPart[p] > 0).map((p) => h("div", {}, h("i", { class: "k", c: partColor(p === "other" ? null : p) }), `${p === "other" ? "未分類" : partLabel(p)}　${WN.formatKg(sel.byPart[p])} ${unit}`))));
-  } else card.append(h("div", { class: "muted" }, refs.length ? "点線は1部位あたりの週の目安（10〜20セット）です。棒をタップすると内訳が出ます。" : "棒をタップすると内訳が出ます。薄い棒は今週（途中）。"));
+  } else card.append(h("div", { class: "muted" }, refs.length ? "点線は1部位あたりの週の目安です。棒をタップすると内訳が出ます。" : "棒をタップすると内訳が出ます。薄い棒は今週（途中）。"));
   view.append(card);
 
   view.append(partSetsCard(isKg, unit, mNum));
@@ -2733,7 +2771,7 @@ function renderPartGraph(view) {
        lift ? h("span", { class: "muted" }, sel.lift != null ? `${lift} 推定1RM ${WN.round1(sel.lift)}kg` : `${lift}はこの週なし`) : null]
     : h("span", { class: "muted" }, "グラフをなぞると、その週の量が出ます。薄い棒は今週（途中）。")));
   card.append(partChart(weeks, series, lift));
-  if (!isKg && S.part !== "all") card.append(h("div", { class: "muted" }, "細い点線は1部位あたりの週の目安（10〜20セット）です。"));
+  if (!isKg && S.part !== "all") card.append(h("div", { class: "muted" }, "細い点線は1部位あたりの週の目安です。"));
   view.append(card);
 
   view.append(h("div", { class: "card", style: "gap:6px" },
@@ -2754,7 +2792,7 @@ function partChart(weeks, series, lift) {
   const W = 320, H = 210, L = 36, T = 12, B = H - 22, R = lift ? W - 34 : W - 6;
   const svg = s("svg", { class: "chart", viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "部位ごとの週の量の推移" });
   const tot = weeks.map((w) => series.reduce((a, p) => a + w.byPart[p], 0));
-  const refs = S.pMeasure !== "kg" && S.part !== "all" ? [10, 20] : [];
+  const refs = S.pMeasure !== "kg" && S.part !== "all" ? setRange(S.part) : [];
   const top = Math.max(...tot, ...refs, 1), step = niceStep(top), max = Math.ceil(top / step) * step;
   const Y = (v) => B - (v / max) * (B - T);
   for (let v = 0; v <= max + 1e-9; v += step) {
