@@ -385,6 +385,13 @@
   .bm-g[data-g="n"] { background: transparent; color: var(--ink-3); box-shadow: inset 0 0 0 1px var(--line); text-decoration: line-through; }
   .bm-g[data-g="add"] { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1px dashed var(--accent); }
   .bm-g:disabled { opacity: .6; cursor: default; }
+  /* 部位ごとの週のセット数と目安 */
+  .ps-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) 34px 66px; gap: 8px; align-items: center; font-size: 12px; }
+  .ps-row .v { font-family: var(--font-num); font-size: 18px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .ps-row .pill { text-align: center; white-space: nowrap; }
+  .ps-track { position: relative; height: 20px; background: var(--surface-2); border-radius: 4px; }
+  .ps-fill { position: absolute; left: 0; top: 4px; bottom: 4px; background: var(--c); border-radius: 0 3px 3px 0; }
+  .ps-zone { position: absolute; top: 0; bottom: 0; background: var(--good-bg); border: 1.5px solid var(--good); border-radius: 4px; }
   /* デロード */
   .dl-sig { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.5; }
   .dl-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--line); flex: none; margin-top: 4px; }
@@ -1727,6 +1734,56 @@ function monthSwitcher() {
 }
 
 // ===== ホーム =====
+// 部位ごとの週のセット数が、目安の範囲に対して足りないか・適量か・多いか。kg は部位どうしで比べられないのでセット数で見る
+const DEFAULT_SET_RANGE = [10, 20];
+const setRange = (p) => S.exRules.setRange?.[p] || DEFAULT_SET_RANGE;
+// 直近 days 日の、1週間あたりのセット数（その部位の種目として登録したものだけ。ウォームアップは除く）
+function weeklySets(days) {
+  const t = today(), from = WN.addDays(t, 1 - days), n = Object.fromEntries(WN.BODY_PARTS.map((p) => [p, 0]));
+  for (const w of S.workouts) if (w.date >= from && w.date <= t) for (const ex of w.exercises) if (ex.part in n) n[ex.part] += countedSets(ex).length;
+  for (const p in n) n[p] = Math.round((n[p] / days) * 70) / 10;
+  return n;
+}
+function changeSetRange(p, i, value) {
+  const v = Math.round(Number(value)), r = [...setRange(p)];
+  if (value === "" || !(v >= 0 && v <= 60)) { toast("0〜60の数で入れてください"); return render(); }
+  r[i] = v;
+  if (r[0] > r[1]) r[1 - i] = v; // 下限と上限が逆にならないようにそろえる
+  S.exRules = { ...S.exRules, setRange: { ...(S.exRules.setRange || {}), [p]: r } };
+  savePaintRules(); render();
+}
+function partSetsCard(isKg, unit, mNum) {
+  const mode = S.partMode || "7", shown = S.part === "all" ? WN.BODY_PARTS : [S.part];
+  const card = h("div", { class: "card" },
+    h("div", { class: "card-head" }, h("h2", { class: "card-title" }, mode === "month" ? (isKg ? "部位別ボリューム" : "部位別セット数") : "部位別：足りている？"), h("span", { class: "muted" }, mode === "month" ? `${mNum}月・${unit}` : "週のセット数")),
+    h("div", { class: "seg", role: "group", "aria-label": "部位別の表示" }, [["7", "直近7日"], ["28", "4週の平均"], ["month", "月の合計"]].map(([k, l]) => h("button", { type: "button", "aria-pressed": String(mode === k), onclick: () => { S.partMode = k; render(); } }, l))));
+  if (mode === "month") {
+    const per = WN.partVolumes(S.workouts, `${S.month}-01`, `${WN.shiftMonth(S.month, 1)}-01`, S.measure);
+    const max = Math.max(...shown.map((p) => per[p]), 1);
+    card.append(...shown.map((p) => h("div", { class: "hbar" }, h("span", {}, partLabel(p)), h("div", { class: "track" }, h("div", { class: "fill", c: partColor(p), style: `width:${(per[p] / max) * 100}%` })), h("span", { class: "v" }, WN.formatKg(per[p])))));
+    return card;
+  }
+  const n = weeklySets(Number(mode)), top = Math.max(...shown.map((p) => Math.max(n[p], setRange(p)[1] * 1.25)), 1);
+  for (const p of shown) {
+    const [lo, hi] = setRange(p), v = n[p], off = hi === 0;
+    const st = off ? ["sum", "対象外"] : v < lo ? ["warn", `あと${WN.round1(lo - v)}`] : v > hi ? [v > hi * 1.25 ? "rest" : "next", `+${WN.round1(v - hi)} 多め`] : ["good", "適量"];
+    card.append(h("div", { class: "ps-row", role: "img", "aria-label": `${partLabel(p)} 週${v}セット、目安${lo}〜${hi}、${st[1]}` },
+      h("span", {}, partLabel(p)),
+      h("div", { class: "ps-track" },
+        off ? null : h("i", { class: "ps-zone", style: `left:${(lo / top) * 100}%;width:${((hi - lo) / top) * 100}%` }),
+        h("i", { class: "ps-fill", c: partColor(p), style: `width:${(v / top) * 100}%` })),
+      h("span", { class: "v" }, WN.round1(v)), h("span", { class: "pill " + st[0] }, st[1])));
+  }
+  card.append(h("div", { class: "muted" }, "枠で囲んだ範囲が週の目安です。プレスで使う三頭のような補助の分は数えていないので、腕や肩は見た目より多めに使っています。"));
+  const det = h("details", { class: "dl-list", open: S.rangeOpen || null }, h("summary", {}, "部位ごとの目安を変える（上限0で対象外）"),
+    WN.BODY_PARTS.map((p) => {
+      const inp = (i, l) => { const e = h("input", { class: "in num", type: "number", inputmode: "numeric", min: "0", max: "60", id: `sr-${p}-${i}`, "aria-label": `${partLabel(p)}の${l}`, disabled: !S.db, style: "width:64px;padding:5px 6px" }); e.value = setRange(p)[i]; e.addEventListener("change", () => changeSetRange(p, i, e.value)); return e; };
+      return h("div", { class: "row", style: "gap:6px" }, h("span", { style: "width:40px" }, partLabel(p)), inp(0, "下限"), "〜", inp(1, "上限"), h("span", { class: "muted" }, "セット/週"));
+    }));
+  det.addEventListener("toggle", () => (S.rangeOpen = det.open));
+  card.append(det);
+  return card;
+}
 function renderHome(view) {
   if (S.loaded && S.workouts.length === 0) {
     view.append(h("div", { class: "card empty" },
@@ -1783,13 +1840,7 @@ function renderHome(view) {
   } else card.append(h("div", { class: "muted" }, refs.length ? "点線は1部位あたりの週の目安（10〜20セット）です。棒をタップすると内訳が出ます。" : "棒をタップすると内訳が出ます。薄い棒は今週（途中）。"));
   view.append(card);
 
-  // 部位別
-  const per = WN.partVolumes(S.workouts, `${S.month}-01`, `${WN.shiftMonth(S.month, 1)}-01`, S.measure);
-  const shown = S.part === "all" ? WN.BODY_PARTS : [S.part];
-  const max = Math.max(...shown.map((p) => per[p]), 1);
-  view.append(h("div", { class: "card" },
-    h("div", { class: "card-head" }, h("h2", { class: "card-title" }, isKg ? "部位別ボリューム" : "部位別セット数"), h("span", { class: "muted" }, `${mNum}月・${unit}`)),
-    shown.map((p) => h("div", { class: "hbar" }, h("span", {}, partLabel(p)), h("div", { class: "track" }, h("div", { class: "fill", c: partColor(p), style: `width:${(per[p] / max) * 100}%` })), h("span", { class: "v" }, WN.formatKg(per[p]))))));
+  view.append(partSetsCard(isKg, unit, mNum));
 
   // 最近の記録
   const recent = S.workouts.filter((w) => WN.filterExercises(w, S.part).length).slice(0, 5);
@@ -4116,7 +4167,7 @@ async function loadRules() {
   try {
     const snap = await rulesDoc().get();
     const d = snap.exists ? snap.data() : null;
-    if (d) S.exRules = { parts: d.parts || {}, aliases: d.aliases || {}, custom: Array.isArray(d.custom) ? d.custom : [], ...(d.focus ? { focus: d.focus } : {}), ...(d.hits ? { hits: d.hits } : {}), ...(d.paint ? { paint: d.paint } : {}), ...(d.ack ? { ack: d.ack } : {}), ...(Array.isArray(d.deloads) ? { deloads: d.deloads } : {}) };
+    if (d) S.exRules = { parts: d.parts || {}, aliases: d.aliases || {}, custom: Array.isArray(d.custom) ? d.custom : [], ...(d.focus ? { focus: d.focus } : {}), ...(d.hits ? { hits: d.hits } : {}), ...(d.paint ? { paint: d.paint } : {}), ...(d.ack ? { ack: d.ack } : {}), ...(Array.isArray(d.deloads) ? { deloads: d.deloads } : {}), ...(d.setRange ? { setRange: d.setRange } : {}) };
     checkCache = null; deloadCache = null;
     if (d && S.loaded && S.view !== "edit" && S.view !== "add") render();
   } catch {}
@@ -4185,6 +4236,7 @@ async function applyExerciseChange(fromNames, toName, part) {
     }
     if (S.exRules.paint) R.paint = S.exRules.paint;
     if (S.exRules.deloads) R.deloads = S.exRules.deloads;
+    if (S.exRules.setRange) R.setRange = S.exRules.setRange;
     if (S.exRules.ack) R.ack = Object.fromEntries(Object.entries(S.exRules.ack).map(([n, d]) => [from.has(n) ? toName : n, d]));
     S.exRules = R;
     try { await rulesDoc().set(R); } catch {}
