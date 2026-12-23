@@ -211,7 +211,7 @@ const afterStart = (s) => s.year * 10000 + s.month * 100 + s.day >= sy * 10000 +
 const keptTheater = previous.filter((s) => s.kind !== 'event' && !covered.has(performanceKey(s)));
 // 公式スケジュール由来の現場は読めた月の分を置き換え、ニュース記事由来の現場は今回読んだ記事の分を置き換える
 const fromArticle = (s) => s.sourceUrl?.includes('/news/');
-const keptEvents = previous.filter((s) => s.kind === 'event' &&
+const keptEvents = previous.filter((s) => s.kind === 'event' && !s.manual &&
   (fromArticle(s) ? !articleUrls.has(s.sourceUrl) : !fetchedMonths.has(`${s.year}-${s.month}`)));
 // 公式に出演メンバーが載っていない予定に、自分で分かっている出演者を補う（config.json の knownMembers）。
 // 公式にメンバーが載ったら、そちらを使う
