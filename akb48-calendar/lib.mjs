@@ -620,6 +620,7 @@ export function extractArticleEvents(lines, { today = new Date(), sourceUrl = ''
     out.push({
       ...when,
       title: `${release ? `${release} ` : ''}${signing} ${no}部`,
+      session: no,
       members: [...new Set(hits)],
       memberUnknown: false,
       detailUrl: sourceUrl || null,
@@ -742,6 +743,7 @@ export function buildIcs(calendar, shows, { durationMinutes = 120, location = ''
       s.detailUrl ? `詳細: ${s.detailUrl}` : '',
       s.sourceUrl ? `出典: ${s.sourceUrl}` : '',
       s.note ? `\n${s.note}` : '',
+      s.manualNote ? `\n${s.manualNote}` : '',
       '※出演メンバーは変更になる場合があります',
     ]
       .filter(Boolean)
@@ -1099,9 +1101,22 @@ export function manualEvents(list = []) {
 }
 
 // 自動で拾えた現場と日付・タイトルが重なる手動イベントは落とす（公式が載せたらそちらを使う）
-export function dropDuplicatedManual(auto, manual) {
+const isSameEvent = (a, m) => {
   const norm = (s) => s.replace(/[\s　【】「」『』・]/g, '');
-  return manual.filter((m) => !auto.some((a) =>
-    a.year === m.year && a.month === m.month && a.day === m.day &&
-    (norm(a.title).includes(norm(m.title).slice(0, 12)) || norm(m.title).includes(norm(a.title).slice(0, 12)))));
+  return a.year === m.year && a.month === m.month && a.day === m.day &&
+    (norm(a.title).includes(norm(m.title).slice(0, 12)) || norm(m.title).includes(norm(a.title).slice(0, 12)));
+};
+export function dropDuplicatedManual(auto, manual) {
+  return manual.filter((m) => !auto.some((a) => isSameEvent(a, m)));
+}
+
+// サイン会の部ごとの予定に置き換わる手動イベントのメモとURL（申込済み・メッセージ変更の期限など）を、
+// 同じ推しメンが出る部の予定に引き継ぐ。毎回 manual-events.json の今の内容で付け直す
+export function carryManualNotes(auto, manual) {
+  return auto.map((a) => {
+    if (!a.session) return a;
+    const same = manual.filter((m) => isSameEvent(a, m) && m.members.some((n) => a.members.includes(n)));
+    const manualNote = same.flatMap((m) => [m.note, m.detailUrl]).filter(Boolean).join('\n');
+    return { ...a, manualNote: manualNote || null };
+  });
 }

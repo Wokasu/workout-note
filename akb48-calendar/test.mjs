@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { buildAllShows, buildAllShowsIcs, updateAllShows, applicationClosed, lobbyOpen, parseApplied, unappliedShows, unappliedMessage, buildAnnouncement, mentionedMembers, parseRss, buildDeadlineIcs, buildIcs, dueDeadlineReminders, onlyFrame, newlyOpened, openedMessage, buildShows, eventsFromApi, extractArticleEvents, isMeetEvent, extractCasts, extractSchedule, extractTopCasts, htmlToLines, normalizeWidth, manualEvents, dropDuplicatedManual } from './lib.mjs';
+import { buildAllShows, buildAllShowsIcs, updateAllShows, applicationClosed, lobbyOpen, parseApplied, unappliedShows, unappliedMessage, buildAnnouncement, mentionedMembers, parseRss, buildDeadlineIcs, buildIcs, dueDeadlineReminders, onlyFrame, newlyOpened, openedMessage, buildShows, eventsFromApi, extractArticleEvents, isMeetEvent, extractCasts, extractSchedule, extractTopCasts, htmlToLines, normalizeWidth, manualEvents, dropDuplicatedManual, carryManualNotes } from './lib.mjs';
 
 const today = new Date('2026-10-18T09:00:00Z');
 const config = JSON.parse(readFileSync(new URL('./config.json', import.meta.url), 'utf8'));
@@ -695,6 +695,16 @@ test('サイン会: 推しメンが出る部ごとに、時刻付きの予定を
   const manual = manualEvents(JSON.parse(readFileSync(new URL('./manual-events.json', import.meta.url), 'utf8')));
   const dropped = manual.filter((m) => !dropDuplicatedManual(got, manual).includes(m));
   assert.deepEqual(dropped.map((m) => m.title), ['AKB48 69thシングル リミスタインターネットサイン会']);
+  // 手動の予定のメモとURLは、同じ推しメンが出る部に引き継ぐ。推しメンが違う部やほかの予定には付けない
+  const [memo] = dropped;
+  const carried = carryManualNotes(got, manual);
+  assert.ok(carried.every((e) => e.manualNote === `${memo.note}\n${memo.detailUrl}`));
+  assert.ok(buildIcs(config.calendars[0], carried, { now }).replace(/\r\n /g, '').includes(memo.detailUrl));
+  assert.deepEqual(carryManualNotes(carried, []).map((e) => e.manualNote), Array(6).fill(null));
+  const other = extractArticleEvents(lines, { today: now, sourceUrl: url, members: [{ name: '正鋳真優' }] });
+  assert.ok(other.length === 3 && carryManualNotes(other, manual).every((e) => !e.manualNote));
+  const plain = [{ ...got[0], session: undefined }];
+  assert.deepEqual(carryManualNotes(plain, manual), plain);
 });
 
 test('サイン会: 二次受付の日付と出演者は、部の一覧がなくても予定にしない', () => {
