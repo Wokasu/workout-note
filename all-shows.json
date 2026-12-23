@@ -218,7 +218,7 @@
         "研究生"
       ],
       "memberUnknown": false,
-      "castRank": 0.5,
+      "castRank": 3,
       "sourceUrl": "https://www.akb48.co.jp/",
       "applyUrl": "https://akb48.zaiko.io/ja/e/2026akb48-21st-anniversary",
       "tag": null
@@ -250,7 +250,7 @@
         "大賀彩姫"
       ],
       "memberUnknown": false,
-      "castRank": 0.5,
+      "castRank": 3,
       "sourceUrl": "https://www.akb48.co.jp/",
       "applyUrl": "https://akb48.zaiko.io/ja/e/2026-1209-1830",
       "tag": null
@@ -274,9 +274,9 @@
         "山口結愛"
       ],
       "memberUnknown": false,
-      "castRank": 2,
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12986307563.html",
-      "applyUrl": null,
+      "castRank": 3,
+      "sourceUrl": "https://www.akb48.co.jp/",
+      "applyUrl": "https://akb48.zaiko.io/ja/e/2026ye-1210-1830",
       "tag": null
     },
     {
@@ -298,9 +298,9 @@
         "近藤沙樹"
       ],
       "memberUnknown": false,
-      "castRank": 2,
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12986416869.html",
-      "applyUrl": "https://akb48.zaiko.io/e/2026a-dec11-1830",
+      "castRank": 3,
+      "sourceUrl": "https://www.akb48.co.jp/",
+      "applyUrl": "https://akb48.zaiko.io/ja/e/2026a-dec11-1830",
       "tag": null
     },
     {
@@ -322,9 +322,9 @@
         "山﨑空"
       ],
       "memberUnknown": false,
-      "castRank": 2,
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12986512830.html",
-      "applyUrl": "https://akb48.zaiko.io/e/2026s-1212-1300",
+      "castRank": 3,
+      "sourceUrl": "https://www.akb48.co.jp/",
+      "applyUrl": "https://akb48.zaiko.io/ja/e/2026s-1212-1300",
       "tag": null
     },
     {
@@ -346,9 +346,9 @@
         "山﨑空"
       ],
       "memberUnknown": false,
-      "castRank": 2,
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12986512830.html",
-      "applyUrl": "https://akb48.zaiko.io/e/2026d-1212-1730",
+      "castRank": 3,
+      "sourceUrl": "https://www.akb48.co.jp/",
+      "applyUrl": "https://akb48.zaiko.io/ja/e/2026d-1212-1730",
       "tag": null
     },
     {
@@ -370,9 +370,9 @@
         "丸山ひなた"
       ],
       "memberUnknown": false,
-      "castRank": 2,
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12986605730.html",
-      "applyUrl": "https://akb48.zaiko.io/e/2026t-1213-1300",
+      "castRank": 3,
+      "sourceUrl": "https://www.akb48.co.jp/",
+      "applyUrl": "https://akb48.zaiko.io/ja/e/2026t-1213-1300",
       "tag": null
     },
     {
@@ -394,9 +394,9 @@
         "丸山ひなた"
       ],
       "memberUnknown": false,
-      "castRank": 2,
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12986605730.html",
-      "applyUrl": "https://akb48.zaiko.io/e/2026r-dec13-1730",
+      "castRank": 3,
+      "sourceUrl": "https://www.akb48.co.jp/",
+      "applyUrl": "https://akb48.zaiko.io/ja/e/2026r-dec13-1730",
       "tag": null
     },
     {
@@ -418,9 +418,9 @@
         "山口結愛"
       ],
       "memberUnknown": false,
-      "castRank": 2,
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12986704077.html",
-      "applyUrl": "https://akb48.zaiko.io/e/2026re-1214-1830",
+      "castRank": 3,
+      "sourceUrl": "https://www.akb48.co.jp/",
+      "applyUrl": "https://akb48.zaiko.io/ja/e/2026re-1214-1830",
       "tag": null
     },
     {
@@ -450,9 +450,9 @@
         "髙橋舞桜"
       ],
       "memberUnknown": false,
-      "castRank": 2,
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12986809194.html",
-      "applyUrl": "https://akb48.zaiko.io/e/2026ko-1215-1830",
+      "castRank": 3,
+      "sourceUrl": "https://www.akb48.co.jp/",
+      "applyUrl": "https://akb48.zaiko.io/ja/e/2026ko-1215-1830",
       "tag": "布袋百椛 生誕祭"
     },
     {
@@ -482,9 +482,9 @@
         "田中沙友利"
       ],
       "memberUnknown": false,
-      "castRank": 2,
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12986993567.html",
-      "applyUrl": "https://akb48.zaiko.io/e/2026m-1217-1830",
+      "castRank": 3,
+      "sourceUrl": "https://www.akb48.co.jp/",
+      "applyUrl": "https://akb48.zaiko.io/ja/e/2026m-1217-1830",
       "tag": null
     },
     {
@@ -493,7 +493,7 @@
       "day": 18,
       "hour": 12,
       "minute": 30,
-      "title": "「16期生デビュー10周年公演」公演",
+      "title": "16期生デビュー10周年公演",
       "members": [],
       "cast": [
         "黒須遥香",
@@ -503,9 +503,9 @@
         "山根涼羽"
       ],
       "memberUnknown": false,
-      "castRank": 2,
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12987091193.html",
-      "applyUrl": "https://akb48.zaiko.io/e/2026-1218-1230",
+      "castRank": 3,
+      "sourceUrl": "https://www.akb48.co.jp/",
+      "applyUrl": "https://akb48.zaiko.io/ja/e/2026-1218-1230",
       "tag": null
     },
     {
@@ -514,7 +514,7 @@
       "day": 18,
       "hour": 18,
       "minute": 30,
-      "title": "「16期生デビュー10周年公演」公演",
+      "title": "16期生デビュー10周年公演",
       "members": [],
       "cast": [
         "黒須遥香",
@@ -524,9 +524,9 @@
         "山根涼羽"
       ],
       "memberUnknown": false,
-      "castRank": 2,
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12987091193.html",
-      "applyUrl": "https://akb48.zaiko.io/e/2026-1218-1830",
+      "castRank": 3,
+      "sourceUrl": "https://www.akb48.co.jp/",
+      "applyUrl": "https://akb48.zaiko.io/ja/e/2026-1218-1830",
       "tag": null
     },
     {
@@ -556,9 +556,9 @@
         "渡邉葵心"
       ],
       "memberUnknown": false,
-      "castRank": 2,
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12987280235.html",
-      "applyUrl": "https://akb48.zaiko.io/e/2026w-1220-1830",
+      "castRank": 3,
+      "sourceUrl": "https://www.akb48.co.jp/",
+      "applyUrl": "https://akb48.zaiko.io/ja/e/2026w-1220-1830",
       "tag": null
     },
     {
@@ -588,8 +588,8 @@
         "渡邉葵心"
       ],
       "memberUnknown": false,
-      "castRank": 2,
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12987370158.html",
+      "castRank": 3,
+      "sourceUrl": "https://www.akb48.co.jp/",
       "applyUrl": "https://akb48.zaiko.io/e/2026-1221-1830",
       "tag": null
     },
@@ -612,8 +612,8 @@
         "丸山ひなた"
       ],
       "memberUnknown": false,
-      "castRank": 2,
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12987464824.html",
+      "castRank": 3,
+      "sourceUrl": "https://www.akb48.co.jp/",
       "applyUrl": "https://akb48.zaiko.io/e/2026t-1222-1830",
       "tag": null
     },
@@ -636,8 +636,8 @@
         "渡邉葵心"
       ],
       "memberUnknown": false,
-      "castRank": 2,
-      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/502795996",
+      "castRank": 3,
+      "sourceUrl": "https://www.akb48.co.jp/",
       "applyUrl": "https://akb48.zaiko.io/e/2026-1223-1830",
       "tag": "田中沙友利 生誕祭"
     },
@@ -660,8 +660,8 @@
         "渡邉葵心"
       ],
       "memberUnknown": false,
-      "castRank": 2,
-      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/503021613",
+      "castRank": 3,
+      "sourceUrl": "https://www.akb48.co.jp/",
       "applyUrl": "https://akb48.zaiko.io/e/2026-1224-1830",
       "tag": null
     },
@@ -684,8 +684,8 @@
         "渡邉葵心"
       ],
       "memberUnknown": false,
-      "castRank": 2,
-      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/503258416",
+      "castRank": 3,
+      "sourceUrl": "https://www.akb48.co.jp/",
       "applyUrl": "https://akb48.zaiko.io/e/2026te-1225-1830",
       "tag": null
     },
@@ -708,24 +708,9 @@
         "山口結愛"
       ],
       "memberUnknown": false,
-      "castRank": 2,
-      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/504384067",
-      "applyUrl": null,
-      "tag": null
-    },
-    {
-      "year": 2026,
-      "month": 12,
-      "day": 28,
-      "hour": null,
-      "minute": null,
-      "title": "公演内容未定",
-      "members": [],
-      "cast": [],
-      "memberUnknown": true,
-      "castRank": 0,
+      "castRank": 3,
       "sourceUrl": "https://www.akb48.co.jp/",
-      "applyUrl": null,
+      "applyUrl": "https://akb48.zaiko.io/ja/e/2026-1228-1830",
       "tag": null
     },
     {
@@ -736,9 +721,22 @@
       "minute": 0,
       "title": "AKB48劇場 2027年元日公演",
       "members": [],
-      "cast": [],
-      "memberUnknown": true,
-      "castRank": 0,
+      "cast": [
+        "[20期研究生]大賀彩姫",
+        "近藤沙樹",
+        "丸山ひなた",
+        "[21期研究生]髙橋舞桜",
+        "田中沙友利",
+        "牧戸愛茉",
+        "森川優",
+        "渡邉葵心",
+        "[22期研究生]大西ゆな",
+        "長谷川百々花",
+        "前田衣澄",
+        "山内利乃明"
+      ],
+      "memberUnknown": false,
+      "castRank": 3,
       "sourceUrl": "https://www.akb48.co.jp/",
       "applyUrl": null,
       "tag": null

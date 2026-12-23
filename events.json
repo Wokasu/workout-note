@@ -1708,8 +1708,8 @@
         "山内瑞葵",
         "山﨑空"
       ],
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12986512830.html",
-      "applyUrl": "https://akb48.zaiko.io/e/2026s-1212-1300",
+      "sourceUrl": "https://www.akb48.co.jp/",
+      "applyUrl": "https://akb48.zaiko.io/ja/e/2026s-1212-1300",
       "deadlines": [
         {
           "label": "(1)〜(3)枠",
@@ -1759,8 +1759,8 @@
         "山内瑞葵",
         "山﨑空"
       ],
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12986512830.html",
-      "applyUrl": "https://akb48.zaiko.io/e/2026d-1212-1730",
+      "sourceUrl": "https://www.akb48.co.jp/",
+      "applyUrl": "https://akb48.zaiko.io/ja/e/2026d-1212-1730",
       "deadlines": [
         {
           "label": "(1)〜(3)枠",
@@ -1840,8 +1840,8 @@
         "森川優",
         "渡邉葵心"
       ],
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12987280235.html",
-      "applyUrl": "https://akb48.zaiko.io/e/2026w-1220-1830",
+      "sourceUrl": "https://www.akb48.co.jp/",
+      "applyUrl": "https://akb48.zaiko.io/ja/e/2026w-1220-1830",
       "deadlines": [
         {
           "label": "(1)〜(3)枠",
@@ -1900,7 +1900,7 @@
         "近藤沙樹",
         "渡邉葵心"
       ],
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12987370158.html",
+      "sourceUrl": "https://www.akb48.co.jp/",
       "applyUrl": "https://akb48.zaiko.io/e/2026-1221-1830",
       "deadlines": [
         {
@@ -1952,7 +1952,7 @@
         "森川優",
         "渡邉葵心"
       ],
-      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/502795996",
+      "sourceUrl": "https://www.akb48.co.jp/",
       "applyUrl": "https://akb48.zaiko.io/e/2026-1223-1830",
       "deadlines": [
         {
@@ -2003,7 +2003,7 @@
         "田中沙友利",
         "渡邉葵心"
       ],
-      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/503021613",
+      "sourceUrl": "https://www.akb48.co.jp/",
       "applyUrl": "https://akb48.zaiko.io/e/2026-1224-1830",
       "deadlines": [
         {
@@ -2055,7 +2055,7 @@
         "牧戸愛茉",
         "渡邉葵心"
       ],
-      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/503258416",
+      "sourceUrl": "https://www.akb48.co.jp/",
       "applyUrl": "https://akb48.zaiko.io/e/2026te-1225-1830",
       "deadlines": [
         {
@@ -2127,6 +2127,36 @@
       "note": "<申込ページはこちら>\nhttps://official-cd.akb48.co.jp/akb48-69th/\n<詳細>\nhttps://www.akb48.co.jp/news/detailpage/486379499\n<「オンラインお話し会」 開催日時>\n全6日程にて開催\n2026年12月26日(土)10:30〜19:00\n2026年12月27日(日)10:30〜19:00\n2027年1月30日(土)10:30〜19:00\n2027年1月31日(日)10:30〜19:00\n2027年3月20日(土)10:30〜19:00\n2027年3月21日(日)10:30〜19:00\n<「オンラインお話し会」 各部 時間帯>\n各部の時間帯は全日程で共通です。\n【第1部】受付開始10:20/受付終了11:20(オンラインお話し会10:30~11:30)\n【第2部】受付開始11:35/受付終了12:35(オンラインお話し会11:45~12:45)\n【第3部】受付開始12:50/受付終了13:50(オンラインお話し会13:00~14:00)\n【第4部】受付開始14:05/受付終了15:05(オンラインお話し会14:15~15:15)\n【第5部】受付開始15:20/受付終了16:20(オンラインお話し会15:30~16:30)\n【第6部】受付開始16:35/受付終了17:35(オンラインお話し会16",
       "kind": "event",
       "sourceUrl": "https://www.akb48.co.jp/about/schedule"
+    },
+    {
+      "year": 2027,
+      "month": 1,
+      "day": 1,
+      "hour": 15,
+      "minute": 0,
+      "title": "AKB48劇場 2027年元日公演",
+      "members": [
+        "渡邉葵心"
+      ],
+      "cast": [
+        "[20期研究生]大賀彩姫",
+        "近藤沙樹",
+        "丸山ひなた",
+        "[21期研究生]髙橋舞桜",
+        "田中沙友利",
+        "牧戸愛茉",
+        "森川優",
+        "渡邉葵心",
+        "[22期研究生]大西ゆな",
+        "長谷川百々花",
+        "前田衣澄",
+        "山内利乃明"
+      ],
+      "sourceUrl": "https://www.akb48.co.jp/",
+      "applyUrl": null,
+      "deadlines": [],
+      "lobby": null,
+      "tag": null
     },
     {
       "year": 2027,
