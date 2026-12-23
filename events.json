@@ -422,11 +422,32 @@
         "山根涼羽",
         "丸山ひなた"
       ],
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12988233044.html",
+      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/504656567",
       "applyUrl": null,
       "deadlines": [],
       "lobby": null,
       "tag": "秋山由奈 生誕祭"
+    },
+    {
+      "year": 2027,
+      "month": 1,
+      "day": 17,
+      "hour": 17,
+      "minute": 30,
+      "endHour": null,
+      "endMinute": null,
+      "title": "伊藤百花『ひとはな咲かせたいっ！』第2部",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ"
+      ],
+      "memberUnknown": false,
+      "detailUrl": null,
+      "location": "文化放送メディアプラスホール",
+      "note": "ゲスト: 奥本カイリ・川村結衣。第2部は当選済み",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": null
     },
     {
       "year": 2027,
@@ -456,7 +477,7 @@
         "田中沙友利",
         "渡邉葵心"
       ],
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12988233044.html",
+      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/504656567",
       "applyUrl": null,
       "deadlines": [],
       "lobby": null,
@@ -490,7 +511,7 @@
         "山口結愛",
         "山﨑空"
       ],
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12988233044.html",
+      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/504656567",
       "applyUrl": null,
       "deadlines": [],
       "lobby": null,
@@ -516,7 +537,7 @@
         "正鋳真優",
         "近藤沙樹"
       ],
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12988233044.html",
+      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/504656567",
       "applyUrl": null,
       "deadlines": [],
       "lobby": null,
@@ -542,7 +563,7 @@
         "正鋳真優",
         "山口結愛"
       ],
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12988233044.html",
+      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/504656567",
       "applyUrl": null,
       "deadlines": [],
       "lobby": null,
@@ -576,11 +597,227 @@
         "大賀彩姫",
         "渡邉葵心"
       ],
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12988233044.html",
+      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/504656567",
       "applyUrl": null,
       "deadlines": [],
       "lobby": null,
       "tag": null
+    },
+    {
+      "year": 2027,
+      "month": 1,
+      "day": 29,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "サマンサベガ 伊藤百花来店イベント",
+      "members": [
+        "伊藤百花"
+      ],
+      "memberUnknown": false,
+      "detailUrl": null,
+      "location": null,
+      "note": "抽選100名。応募締切は2026-12-13、当選通知は2026-12-25予定",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": null
+    },
+    {
+      "year": 2027,
+      "month": 2,
+      "day": 6,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 69thシングル OS盤 【個別握手会】 @幕張メッセ",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": null,
+      "location": null,
+      "note": "Official Shop盤。公式スケジュールに載ったら自動でそちらに置き換わる",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": null
+    },
+    {
+      "year": 2027,
+      "month": 2,
+      "day": 7,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 69thシングル OS盤 【個別握手会】 @幕張メッセ",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": null,
+      "location": null,
+      "note": "Official Shop盤。公式スケジュールに載ったら自動でそちらに置き換わる",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": null
+    },
+    {
+      "year": 2027,
+      "month": 2,
+      "day": 14,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 69thシングル リミスタインターネットサイン会",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": "https://limista.com/projects/9011",
+      "location": null,
+      "note": "一次受付申込済み。メッセージ変更は2027-02-11 23:59まで",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": "https://limista.com/projects/9011"
+    },
+    {
+      "year": 2027,
+      "month": 2,
+      "day": 20,
+      "hour": 12,
+      "minute": 0,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 KICK OFF PARTY 新曲記念コンサート",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": "https://akb48official.com/lp/kickoffparty2027/",
+      "location": "国立代々木競技場 第一体育館",
+      "note": "開場11:00。プレリクエスト先行は2027-01-07 23:59まで、当落2027-01-14 18:00以降",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": "https://akb48official.com/lp/kickoffparty2027/"
+    },
+    {
+      "year": 2027,
+      "month": 2,
+      "day": 20,
+      "hour": 18,
+      "minute": 0,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 KICK OFF PARTY 一致団結コンサート",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": "https://akb48official.com/lp/kickoffparty2027/",
+      "location": "国立代々木競技場 第一体育館",
+      "note": "開場17:00。プレリクエスト先行は2027-01-07 23:59まで、当落2027-01-14 18:00以降",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": "https://akb48official.com/lp/kickoffparty2027/"
+    },
+    {
+      "year": 2027,
+      "month": 2,
+      "day": 21,
+      "hour": 16,
+      "minute": 0,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 KICK OFF PARTY 大運動会",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": "https://akb48official.com/lp/kickoffparty2027/",
+      "location": "国立代々木競技場 第一体育館",
+      "note": "開場15:00。伊藤百花はチーム花キャプテン、奥本カイリはチーム月、渡邉葵心はチーム星。プレリクエスト先行は2027-01-07 23:59まで",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": "https://akb48official.com/lp/kickoffparty2027/"
+    },
+    {
+      "year": 2027,
+      "month": 2,
+      "day": 23,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "69thシングル グループ握手会（東京）",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": "https://www.universal-music.co.jp/akb48/news/2026-11-30-2/",
+      "location": "東京都23区内 CDショップ3店舗（未発表）",
+      "note": "発売前日。通常盤購入のイベント参加権利。店舗・組み合わせ・時間は後日発表",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": "https://www.universal-music.co.jp/akb48/news/2026-11-30-2/"
+    },
+    {
+      "year": 2027,
+      "month": 2,
+      "day": 23,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "69thシングル 選抜メンバーお見送り会",
+      "members": [
+        "伊藤百花"
+      ],
+      "memberUnknown": false,
+      "detailUrl": "https://www.universal-music.co.jp/akb48/news/2026-11-30-2/",
+      "location": "東京都23区内 CDショップ1店舗（未発表）",
+      "note": "発売前日。通常盤購入のイベント参加権利。店舗・時間は後日発表",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": "https://www.universal-music.co.jp/akb48/news/2026-11-30-2/"
+    },
+    {
+      "year": 2027,
+      "month": 2,
+      "day": 24,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "69thシングル 握手祭",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": "https://www.universal-music.co.jp/akb48/news/2026-11-30-2/",
+      "location": "ベルサール渋谷ガーデン",
+      "note": "発売日当日。通常盤購入のイベント参加権利。詳細は後日発表",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": "https://www.universal-music.co.jp/akb48/news/2026-11-30-2/"
     },
     {
       "year": 2027,
@@ -622,6 +859,116 @@
     },
     {
       "year": 2027,
+      "month": 3,
+      "day": 7,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 69thシングル OS盤 【個別握手会】 @Aichi Sky Expo",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": null,
+      "location": null,
+      "note": "Official Shop盤。公式スケジュールに載ったら自動でそちらに置き換わる",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": null
+    },
+    {
+      "year": 2027,
+      "month": 3,
+      "day": 20,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 69thシングル OS盤 【オンラインお話し会】",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": null,
+      "location": null,
+      "note": "Official Shop盤。公式スケジュールに載ったら自動でそちらに置き換わる",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": null
+    },
+    {
+      "year": 2027,
+      "month": 3,
+      "day": 21,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 69thシングル OS盤 【オンラインお話し会】",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": null,
+      "location": null,
+      "note": "Official Shop盤。公式スケジュールに載ったら自動でそちらに置き換わる",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": null
+    },
+    {
+      "year": 2027,
+      "month": 4,
+      "day": 10,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 69thシングル OS盤 【個別握手会】 @東京ビッグサイト",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": null,
+      "location": null,
+      "note": "Official Shop盤。公式スケジュールに載ったら自動でそちらに置き換わる",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": null
+    },
+    {
+      "year": 2027,
+      "month": 4,
+      "day": 11,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 69thシングル OS盤 【個別握手会】 @東京ビッグサイト",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": null,
+      "location": null,
+      "note": "Official Shop盤。公式スケジュールに載ったら自動でそちらに置き換わる",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": null
+    },
+    {
+      "year": 2027,
       "month": 4,
       "day": 24,
       "hour": null,
@@ -638,6 +985,28 @@
       "note": "69thシングル『タイトル未定』発売記念 初回限定盤対象イベント開催のご案内",
       "kind": "event",
       "sourceUrl": "https://www.akb48.co.jp/news/detailpage/498898917"
+    },
+    {
+      "year": 2027,
+      "month": 4,
+      "day": 25,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 69thシングル OS盤 【個別握手会】 @Aichi Sky Expo",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": null,
+      "location": null,
+      "note": "Official Shop盤。公式スケジュールに載ったら自動でそちらに置き換わる",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": null
     },
     {
       "year": 2027,
