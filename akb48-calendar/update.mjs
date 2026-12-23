@@ -6,7 +6,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildAllShows, buildAllShowsIcs, updateAllShows, applicationClosed, lobbyOpen, buildAnnouncement, mentionedMembers, parseRss, buildDeadlineIcs, buildIcs, dueDeadlineReminders, onlyFrame, newlyOpened, openedMessage, openedPlain, buildShows, eventsFromApi, extractArticleEvents, isMeetEvent, extractCasts, extractSchedule, extractTopCasts, htmlToLines, mergeShows, performanceKey, showKey } from './lib.mjs';
+import { buildAllShows, buildAllShowsIcs, updateAllShows, applicationClosed, lobbyOpen, buildAnnouncement, mentionedMembers, parseRss, buildDeadlineIcs, buildIcs, dueDeadlineReminders, onlyFrame, newlyOpened, openedMessage, openedPlain, buildShows, eventsFromApi, extractArticleEvents, isMeetEvent, extractCasts, extractSchedule, extractTopCasts, htmlToLines, mergeShows, performanceKey, showKey, manualEvents, dropDuplicatedManual } from './lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = Object.fromEntries(
@@ -231,7 +231,14 @@ for (const s of found) {
   s.lobby ??= p.lobby ?? null;
   s.tag ??= p.tag ?? null;
 }
-const events = mergeShows([...keptTheater, ...found, ...keptEvents, ...apiEvents, ...articleEvents].map(withKnownMembers)).filter(afterStart);
+// 手動イベント（外部主催など公式に載らない現場）。manual-events.json がなければ何もしない
+let manual = [];
+try {
+  manual = manualEvents(JSON.parse(await readFile(join(here, args.manual ?? 'manual-events.json'), 'utf8')));
+  console.log(`手動イベント: ${manual.length} 件`);
+} catch {}
+const autoEvents = [...keptTheater, ...found, ...keptEvents, ...apiEvents, ...articleEvents];
+const events = mergeShows([...autoEvents, ...dropDuplicatedManual(autoEvents, manual)].map(withKnownMembers)).filter(afterStart);
 
 await mkdir(outDir, { recursive: true });
 await writeFile(join(outDir, 'events.json'), JSON.stringify({ version: STATE_VERSION, events }, null, 2) + '\n');

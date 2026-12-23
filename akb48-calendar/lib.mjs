@@ -1023,3 +1023,34 @@ export function unappliedMessage(list) {
     })
     .join('\n');
 }
+
+// ---- 手動イベント（外部主催など公式スケジュールに載らない現場）----
+// manual-events.json に書いたものを kind: 'event' として返す。
+// Muse が漏れを検知したらこのファイルに1件足すだけでカレンダーに入る。
+export function manualEvents(list = []) {
+  return list.map((e) => {
+    const [year, month, day] = e.date.split('-').map(Number);
+    const [hour, minute] = e.time ? e.time.split(':').map(Number) : [null, null];
+    const [endHour, endMinute] = e.endTime ? e.endTime.split(':').map(Number) : [null, null];
+    return {
+      year, month, day, hour, minute, endHour, endMinute,
+      title: e.title,
+      members: e.members ?? [],
+      memberUnknown: !(e.members?.length),
+      detailUrl: e.url ?? null,
+      location: e.location ?? null,
+      note: e.note ?? '',
+      kind: 'event',
+      manual: true,
+      sourceUrl: e.url ?? null,
+    };
+  });
+}
+
+// 自動で拾えた現場と日付・タイトルが重なる手動イベントは落とす（公式が載せたらそちらを使う）
+export function dropDuplicatedManual(auto, manual) {
+  const norm = (s) => s.replace(/[\s　【】「」『』・]/g, '');
+  return manual.filter((m) => !auto.some((a) =>
+    a.year === m.year && a.month === m.month && a.day === m.day &&
+    (norm(a.title).includes(norm(m.title).slice(0, 12)) || norm(m.title).includes(norm(a.title).slice(0, 12)))));
+}
