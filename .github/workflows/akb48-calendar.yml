@@ -179,8 +179,9 @@ jobs:
         run: node akb48-calendar/unapplied.mjs --dir feed --applied "$APPLIED"
 
       # 新しい月の出演告知文ができたら、自分の X アカウントに投稿する（Secrets に X の認証情報があるときだけ）
+      # いまは停止中。再開するときは if を ${{ !inputs.probe }} に戻す
       - name: Post to X
-        if: ${{ !inputs.probe }}
+        if: false
         working-directory: feed
         env:
           X_API_KEY: ${{ secrets.X_API_KEY }}

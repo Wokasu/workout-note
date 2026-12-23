@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { buildAllShows, buildAllShowsIcs, updateAllShows, applicationClosed, lobbyOpen, parseApplied, unappliedShows, unappliedMessage, buildAnnouncement, mentionedMembers, parseRss, buildDeadlineIcs, buildIcs, dueDeadlineReminders, onlyFrame, newlyOpened, openedMessage, buildShows, eventsFromApi, extractArticleEvents, isMeetEvent, extractCasts, extractSchedule, extractTopCasts, htmlToLines, normalizeWidth } from './lib.mjs';
+import { buildAllShows, buildAllShowsIcs, updateAllShows, applicationClosed, lobbyOpen, parseApplied, unappliedShows, unappliedMessage, buildAnnouncement, mentionedMembers, parseRss, buildDeadlineIcs, buildIcs, dueDeadlineReminders, onlyFrame, newlyOpened, openedMessage, buildShows, eventsFromApi, extractArticleEvents, isMeetEvent, extractCasts, extractSchedule, extractTopCasts, htmlToLines, normalizeWidth, manualEvents, dropDuplicatedManual, carryManualNotes } from './lib.mjs';
 
 const today = new Date('2026-10-18T09:00:00Z');
 const config = JSON.parse(readFileSync(new URL('./config.json', import.meta.url), 'utf8'));
@@ -662,4 +662,70 @@ test('全公演: 開演時刻つきで読めた但し書き（「<2回目> 17:30
   const cast = (hour, minute) => ({ year: 2026, month: 12, day: 6, hour, minute, title: '「ここからだ」公演', names: ['A'], applyUrl: null, deadlines: [], tag: '<2回目> 17:30開演 女性限定公演', kind: 'single', sourceUrl: '' });
   const { shows } = buildAllShows([cast(13, 0), cast(17, 30)], []);
   assert.deepEqual(shows.map(allFmt), ['12/6 13:00 「ここからだ」公演 1', '12/6 17:30 「ここからだ」公演【女性限定公演】 1']);
+});
+
+// ---- リミスタのサイン会（https://www.akb48.co.jp/news/detailpage/504430379）----
+test('サイン会: 推しメンが出る部ごとに、時刻付きの予定を1件ずつ作る（ペアの相手はメモに書く）', () => {
+  const url = 'https://www.akb48.co.jp/news/detailpage/504430379';
+  const lines = fixture('signing-notice-0214.txt');
+  const now = new Date('2026-12-23T00:00:00Z');
+  const got = extractArticleEvents(lines, { today: now, sourceUrl: url, members });
+  const hm = (h, m) => `${h}:${String(m).padStart(2, '0')}`;
+  assert.deepEqual(got.map((e) => [`${e.year}/${e.month}/${e.day}`, `${hm(e.hour, e.minute)}-${hm(e.endHour, e.endMinute)}`, e.title, e.members.join('・')]), [
+    ['2027/2/14', '9:00-10:15', '69thシングル リミスタインターネットサイン会 1部', '伊藤百花・奥本カイリ'],
+    ['2027/2/14', '10:30-11:45', '69thシングル リミスタインターネットサイン会 2部', '伊藤百花・奥本カイリ'],
+    ['2027/2/14', '13:30-14:45', '69thシングル リミスタインターネットサイン会 4部', '伊藤百花・奥本カイリ'],
+    ['2027/2/14', '16:30-17:45', '69thシングル リミスタインターネットサイン会 6部', '渡邉葵心'],
+    ['2027/2/14', '18:00-19:15', '69thシングル リミスタインターネットサイン会 7部', '渡邉葵心'],
+    ['2027/2/14', '21:00-22:15', '69thシングル リミスタインターネットサイン会 9部', '渡邉葵心'],
+  ]);
+  assert.deepEqual(got.map((e) => e.note.split('\n').slice(0, -1)), [
+    ['伊藤百花: ソロ', '奥本カイリ: ペアの相手 久保姫菜乃'],
+    ['伊藤百花: ソロ', '奥本カイリ: ペアの相手 福岡聖菜'],
+    ['伊藤百花: ペアの相手 工藤華純', '奥本カイリ: ペアの相手 岩立沙穂'],
+    ['渡邉葵心: ペアの相手 丸山ひなた'],
+    ['渡邉葵心: ペアの相手 髙橋舞桜'],
+    ['渡邉葵心: ペアの相手 山口結愛'],
+  ]);
+  const ics = buildIcs(config.calendars[0], got, { now }).replace(/\r\n /g, '');
+  assert.ok(ics.includes('DTSTART:20270214T000000Z') && ics.includes('DTEND:20270214T011500Z'));
+  assert.ok(ics.includes('ペアの相手 久保姫菜乃') && ics.includes(`詳細: ${url}`));
+  assert.equal(new Set(ics.match(/^UID:.*$/gm)).size, 6);
+  // 手動で入れてあった終日の予定とは重ならない（公式から読めた方を使う）
+  const manual = manualEvents(JSON.parse(readFileSync(new URL('./manual-events.json', import.meta.url), 'utf8')));
+  const dropped = manual.filter((m) => !dropDuplicatedManual(got, manual).includes(m));
+  assert.deepEqual(dropped.map((m) => m.title), ['AKB48 69thシングル リミスタインターネットサイン会']);
+  // 手動の予定のメモとURLは、同じ推しメンが出る部に引き継ぐ。推しメンが違う部やほかの予定には付けない
+  const [memo] = dropped;
+  const carried = carryManualNotes(got, manual);
+  assert.ok(carried.every((e) => e.manualNote === `${memo.note}\n${memo.detailUrl}`));
+  assert.ok(buildIcs(config.calendars[0], carried, { now }).replace(/\r\n /g, '').includes(memo.detailUrl));
+  assert.deepEqual(carryManualNotes(carried, []).map((e) => e.manualNote), Array(6).fill(null));
+  const other = extractArticleEvents(lines, { today: now, sourceUrl: url, members: [{ name: '正鋳真優' }] });
+  assert.ok(other.length === 3 && carryManualNotes(other, manual).every((e) => !e.manualNote));
+  const plain = [{ ...got[0], session: undefined }];
+  assert.deepEqual(carryManualNotes(plain, manual), plain);
+});
+
+test('サイン会: 二次受付の日付と出演者は、部の一覧がなくても予定にしない', () => {
+  const lines = fixture('signing-notice-0214.txt');
+  const from = lines.findIndex((l) => l.startsWith('■■ 二次受付'));
+  assert.ok(from > 0 && lines.slice(from).some((l) => l.includes('伊藤百花')));
+  assert.deepEqual(extractArticleEvents([...lines.slice(0, 3), ...lines.slice(from)], { today: new Date('2026-12-23T00:00:00Z'), members }), []);
+});
+
+// ---- 公演名に「」がない公演（https://ameblo.jp/akihabara48/entry-12988233044.html）----
+test('スケジュール更新のお知らせ: 「」のない公演名と【出演メンバー・OG】の公演も読み、休館日・未定は入れない', () => {
+  const casts = extractCasts(fixture('schedule-notice-2027-01.txt'), { today: new Date('2026-12-23T00:00:00Z') });
+  assert.equal(casts.length, 19);
+  const anniversary = casts.filter((c) => c.day === 13);
+  assert.deepEqual(anniversary.map((c) => [c.year, c.month, c.hour, c.minute, c.title, c.names.length]), [
+    [2027, 1, 14, 0, 'AKB48 13期生 15周年記念公演', 10],
+    [2027, 1, 19, 0, 'AKB48 13期生 15周年記念公演', 10],
+  ]);
+  assert.equal(anniversary[0].names[0], '相笠萌');
+  assert.deepEqual([...new Set(casts.map((c) => c.day))], [8, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 25, 26, 27, 28, 29]);
+  const { shows } = buildAllShows(casts, []);
+  assert.equal(shows.length, 19);
+  assert.ok(shows.every((s) => !s.memberUnknown && !/休館日|未定/.test(s.title)));
 });

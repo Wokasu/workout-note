@@ -6,7 +6,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildAllShows, buildAllShowsIcs, updateAllShows, applicationClosed, lobbyOpen, buildAnnouncement, mentionedMembers, parseRss, buildDeadlineIcs, buildIcs, dueDeadlineReminders, onlyFrame, newlyOpened, openedMessage, openedPlain, buildShows, eventsFromApi, extractArticleEvents, isMeetEvent, extractCasts, extractSchedule, extractTopCasts, htmlToLines, mergeShows, performanceKey, showKey, manualEvents, dropDuplicatedManual } from './lib.mjs';
+import { buildAllShows, buildAllShowsIcs, updateAllShows, applicationClosed, lobbyOpen, buildAnnouncement, mentionedMembers, parseRss, buildDeadlineIcs, buildIcs, dueDeadlineReminders, onlyFrame, newlyOpened, openedMessage, openedPlain, buildShows, eventsFromApi, extractArticleEvents, isMeetEvent, extractCasts, extractSchedule, extractTopCasts, htmlToLines, mergeShows, performanceKey, showKey, manualEvents, dropDuplicatedManual, carryManualNotes } from './lib.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = Object.fromEntries(
@@ -238,7 +238,7 @@ try {
   console.log(`手動イベント: ${manual.length} 件`);
 } catch {}
 const autoEvents = [...keptTheater, ...found, ...keptEvents, ...apiEvents, ...articleEvents];
-const events = mergeShows([...autoEvents, ...dropDuplicatedManual(autoEvents, manual)].map(withKnownMembers)).filter(afterStart);
+const events = mergeShows([...carryManualNotes(autoEvents, manual), ...dropDuplicatedManual(autoEvents, manual)].map(withKnownMembers)).filter(afterStart);
 
 await mkdir(outDir, { recursive: true });
 await writeFile(join(outDir, 'events.json'), JSON.stringify({ version: STATE_VERSION, events }, null, 2) + '\n');
