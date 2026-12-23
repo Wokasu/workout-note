@@ -2567,6 +2567,72 @@
     {
       "year": 2027,
       "month": 2,
+      "day": 20,
+      "hour": 12,
+      "minute": 0,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 KICK OFF PARTY 新曲記念コンサート",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": "https://akb48official.com/lp/kickoffparty2027/",
+      "location": "国立代々木競技場 第一体育館",
+      "note": "開場11:00。プレリクエスト先行は2027-01-07 23:59まで、当落2027-01-14 18:00以降",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": "https://akb48official.com/lp/kickoffparty2027/"
+    },
+    {
+      "year": 2027,
+      "month": 2,
+      "day": 20,
+      "hour": 18,
+      "minute": 0,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 KICK OFF PARTY 一致団結コンサート",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": "https://akb48official.com/lp/kickoffparty2027/",
+      "location": "国立代々木競技場 第一体育館",
+      "note": "開場17:00。プレリクエスト先行は2027-01-07 23:59まで、当落2027-01-14 18:00以降",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": "https://akb48official.com/lp/kickoffparty2027/"
+    },
+    {
+      "year": 2027,
+      "month": 2,
+      "day": 21,
+      "hour": 16,
+      "minute": 0,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 KICK OFF PARTY 大運動会",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": "https://akb48official.com/lp/kickoffparty2027/",
+      "location": "国立代々木競技場 第一体育館",
+      "note": "開場15:00。伊藤百花はチーム花キャプテン、奥本カイリはチーム月、渡邉葵心はチーム星。プレリクエスト先行は2027-01-07 23:59まで",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": "https://akb48official.com/lp/kickoffparty2027/"
+    },
+    {
+      "year": 2027,
+      "month": 2,
       "day": 27,
       "hour": null,
       "minute": null,
