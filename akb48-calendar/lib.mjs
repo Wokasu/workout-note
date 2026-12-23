@@ -69,7 +69,8 @@ export function normalizeTitle(s) {
 const SCHEDULE_RE = /^(20\d{2}) ?年 ?(\d{1,2}) ?月 ?(\d{1,2}) ?日 ?\S*? ?(\d{1,2}):(\d{2}) ?[~～]$/;
 const MONTHLY_RE = /^(\d{1,2})\/(\d{1,2}) ?\(.\) ?(.+?) ((?:\d{1,2}:\d{2}開演 ?\/? ?)+)$/;
 const SINGLE_DATE_RE = /^(20\d{2})年(\d{1,2})月(\d{1,2})日 ?\((.)(?:・[^)]*)?\)$/; // 「(火・祝)」も
-const CAST_HEAD_RE = /^【(?:(\d{1,2}:\d{2})公演 ?)?出演メンバー】$/;
+// 周年記念公演などOGも出る公演は「【出演メンバー・OG】」と書かれる
+const CAST_HEAD_RE = /^【(?:(\d{1,2}:\d{2})公演 ?)?出演メンバー(?:・OG)?】$/;
 
 // 公演ごとの申込ページへのリンク（htmlToLines が残した ⟨URL⟩）。チケットセンターのトップへのリンクは除く
 const APPLY_LINK_RE = /⟨(https:\/\/akb48\.zaiko\.io\/(?:[a-z]{2}\/)?e\/[^⟩\s]+)⟩/;
@@ -580,12 +581,17 @@ export function eventsFromApi(json, members) {
 // 例2)  ■2月27日(土) / ・「グループ握手会」 / 会場:全国4都市(…) / ・参加メンバー / 【仙台会場】 / 岩立沙穂、福岡聖菜、伊藤百花、…
 // 推しメンが参加メンバーに書かれている回だけを、終日の予定（kind: 'event'）として返す。
 // 参加メンバーが「後日発表」の回は入れない（メンバーが載った記事が出たら入る）
+// 例3) サイン会: ■2月14日(日) / 【1部】9:00~10:15 / 伊藤百花、森川優、… / 久保姫菜乃&奥本カイリ、…（「&」はペアでの出演）
+//      推しメンが出る部ごとに、時刻付きの予定を1件返す。ペアの相手は note（予定のメモ）に書く。
+//      「■1月13日(水)13:00~2月14日(日)…」のような受付期間の日付は開催日とみなさない
+const SESSION_RE = /^【(\d+)部】\s*(\d{1,2}):(\d{2})\s*[~〜]\s*(\d{1,2}):(\d{2})$/;
 const nameKey = (s) => s.replace(/[\s　]/g, '');
 
 export function extractArticleEvents(lines, { today = new Date(), sourceUrl = '', members = [] } = {}) {
-  const start = lines.findIndex((l, i) => /^\d{4}\.\d{2}\.\d{2}$/.test(lines[i + 1] ?? '') && /握手|お話し会|写真会|イベント|お見送り/.test(l));
+  const start = lines.findIndex((l, i) => /^\d{4}\.\d{2}\.\d{2}$/.test(lines[i + 1] ?? '') && /握手|お話し会|写真会|イベント|お見送り|サイン会/.test(l));
   if (start < 0) return [];
   const articleTitle = lines[start];
+  const signing = normalizeWidth(articleTitle).match(/[^\s『』「」【】]*サイン会/)?.[0].replace(/^.*発売記念/, '');
   // 「69thシングル」のような作品名があればタイトルの頭につける（どの握手会か分かるように）
   const release = normalizeWidth(articleTitle).match(/\d+(?:st|nd|rd|th)シングル|\d+(?:st|nd|rd|th)アルバム/)?.[0];
   const out = [];
@@ -593,11 +599,55 @@ export function extractArticleEvents(lines, { today = new Date(), sourceUrl = ''
   let name = null;
   let venue = null;
   let city = null;
+  let session = null; // サイン会の「【1部】9:00~10:15」。次の行から出演者が続く
+  const pushSession = () => {
+    if (!session) return;
+    const { no, text, ...when } = session;
+    session = null;
+    const hits = [];
+    const notes = [];
+    const groups = text.split('、').filter(Boolean).map((g) => g.split('&').filter(Boolean));
+    for (const mm of members) {
+      const names = [mm.name, mm.display, ...(mm.aliases ?? [])].filter(Boolean).map(nameKey);
+      for (const group of groups) {
+        if (!group.some((n) => names.includes(n))) continue;
+        const partners = group.filter((n) => !names.includes(n));
+        hits.push(mm.name);
+        notes.push(`${mm.name}: ${partners.length ? `ペアの相手 ${partners.join('・')}` : 'ソロ'}`);
+      }
+    }
+    if (!hits.length) return;
+    out.push({
+      ...when,
+      title: `${release ? `${release} ` : ''}${signing} ${no}部`,
+      members: [...new Set(hits)],
+      memberUnknown: false,
+      detailUrl: sourceUrl || null,
+      location: venue,
+      note: [...notes, articleTitle].join('\n'),
+      kind: 'event',
+      sourceUrl,
+    });
+  };
   for (const raw of lines.slice(start + 2)) {
     const line = normalizeWidth(raw).trim();
     if (/^◆イベントに関するお問い合わせ|^SHARE ME|^一覧に戻る/.test(line)) break;
     let m;
-    if ((m = line.match(/^■\s*(\d{1,2})月(\d{1,2})日/))) {
+    if (session) {
+      // 出演者は「、」「&」区切りで何行かに分かれて続く。名前だけの行でなくなったら、その部は終わり
+      const names = nameKey(line);
+      if ((!session.text || /[、&]/.test(names) || /[、&]$/.test(session.text)) && names.split(/[、&]/).every((n) => /^[^\d:!?。※■◆【】()~]{0,12}$/.test(n))) {
+        session.text += (!session.text || /[、&]$/.test(session.text) || /^[、&]/.test(names) ? '' : '、') + names;
+        continue;
+      }
+      pushSession();
+    }
+    if (signing && /^■/.test(line) && !/^■\s*\d{1,2}月\d{1,2}日\s*(?:\([^)]*\))?$/.test(line)) {
+      // 「■■ 対象商品 ■■」などの見出しや受付期間: 開催日の並びは終わり
+      [date, name, venue, city] = [null, null, null, null];
+    } else if (signing && date && (m = line.match(SESSION_RE))) {
+      session = { ...date, hour: Number(m[2]), minute: Number(m[3]), endHour: Number(m[4]), endMinute: Number(m[5]), no: Number(m[1]), text: '' };
+    } else if ((m = line.match(/^■\s*(\d{1,2})月(\d{1,2})日/))) {
       const [month, day] = [Number(m[1]), Number(m[2])];
       date = { year: resolveYear(month, day, today), month, day };
       [name, venue, city] = [null, null, null];
@@ -630,6 +680,7 @@ export function extractArticleEvents(lines, { today = new Date(), sourceUrl = ''
       });
     }
   }
+  pushSession();
   return out;
 }
 
