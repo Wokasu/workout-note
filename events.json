@@ -2545,6 +2545,50 @@
     {
       "year": 2027,
       "month": 2,
+      "day": 6,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 69thシングル OS盤 【個別握手会】 @幕張メッセ",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": null,
+      "location": null,
+      "note": "Official Shop盤。公式スケジュールに載ったら自動でそちらに置き換わる",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": null
+    },
+    {
+      "year": 2027,
+      "month": 2,
+      "day": 7,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 69thシングル OS盤 【個別握手会】 @幕張メッセ",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": null,
+      "location": null,
+      "note": "Official Shop盤。公式スケジュールに載ったら自動でそちらに置き換わる",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": null
+    },
+    {
+      "year": 2027,
+      "month": 2,
       "day": 14,
       "hour": null,
       "minute": null,
@@ -2775,6 +2819,116 @@
     },
     {
       "year": 2027,
+      "month": 3,
+      "day": 7,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 69thシングル OS盤 【個別握手会】 @Aichi Sky Expo",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": null,
+      "location": null,
+      "note": "Official Shop盤。公式スケジュールに載ったら自動でそちらに置き換わる",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": null
+    },
+    {
+      "year": 2027,
+      "month": 3,
+      "day": 20,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 69thシングル OS盤 【オンラインお話し会】",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": null,
+      "location": null,
+      "note": "Official Shop盤。公式スケジュールに載ったら自動でそちらに置き換わる",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": null
+    },
+    {
+      "year": 2027,
+      "month": 3,
+      "day": 21,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 69thシングル OS盤 【オンラインお話し会】",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": null,
+      "location": null,
+      "note": "Official Shop盤。公式スケジュールに載ったら自動でそちらに置き換わる",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": null
+    },
+    {
+      "year": 2027,
+      "month": 4,
+      "day": 10,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 69thシングル OS盤 【個別握手会】 @東京ビッグサイト",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": null,
+      "location": null,
+      "note": "Official Shop盤。公式スケジュールに載ったら自動でそちらに置き換わる",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": null
+    },
+    {
+      "year": 2027,
+      "month": 4,
+      "day": 11,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 69thシングル OS盤 【個別握手会】 @東京ビッグサイト",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": null,
+      "location": null,
+      "note": "Official Shop盤。公式スケジュールに載ったら自動でそちらに置き換わる",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": null
+    },
+    {
+      "year": 2027,
       "month": 4,
       "day": 24,
       "hour": null,
@@ -2793,6 +2947,28 @@
       "note": "69thシングル『タイトル未定』発売記念 初回限定盤対象イベント開催のご案内",
       "kind": "event",
       "sourceUrl": "https://www.akb48.co.jp/news/detailpage/498898917"
+    },
+    {
+      "year": 2027,
+      "month": 4,
+      "day": 25,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 69thシングル OS盤 【個別握手会】 @Aichi Sky Expo",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": null,
+      "location": null,
+      "note": "Official Shop盤。公式スケジュールに載ったら自動でそちらに置き換わる",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": null
     },
     {
       "year": 2027,
