@@ -2633,6 +2633,70 @@
     {
       "year": 2027,
       "month": 2,
+      "day": 23,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "69thシングル グループ握手会（東京）",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": "https://www.universal-music.co.jp/akb48/news/2026-11-30-2/",
+      "location": "東京都23区内 CDショップ3店舗（未発表）",
+      "note": "発売前日。通常盤購入のイベント参加権利。店舗・組み合わせ・時間は後日発表",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": "https://www.universal-music.co.jp/akb48/news/2026-11-30-2/"
+    },
+    {
+      "year": 2027,
+      "month": 2,
+      "day": 23,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "69thシングル 選抜メンバーお見送り会",
+      "members": [
+        "伊藤百花"
+      ],
+      "memberUnknown": false,
+      "detailUrl": "https://www.universal-music.co.jp/akb48/news/2026-11-30-2/",
+      "location": "東京都23区内 CDショップ1店舗（未発表）",
+      "note": "発売前日。通常盤購入のイベント参加権利。店舗・時間は後日発表",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": "https://www.universal-music.co.jp/akb48/news/2026-11-30-2/"
+    },
+    {
+      "year": 2027,
+      "month": 2,
+      "day": 24,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "69thシングル 握手祭",
+      "members": [
+        "伊藤百花",
+        "奥本カイリ",
+        "渡邉葵心"
+      ],
+      "memberUnknown": false,
+      "detailUrl": "https://www.universal-music.co.jp/akb48/news/2026-11-30-2/",
+      "location": "ベルサール渋谷ガーデン",
+      "note": "発売日当日。通常盤購入のイベント参加権利。詳細は後日発表",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": "https://www.universal-music.co.jp/akb48/news/2026-11-30-2/"
+    },
+    {
+      "year": 2027,
+      "month": 2,
       "day": 27,
       "hour": null,
       "minute": null,
