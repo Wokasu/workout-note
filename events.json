@@ -2293,8 +2293,7 @@
       "minute": 30,
       "title": "「ここからだ」公演",
       "members": [
-        "伊藤百花",
-        "渡邉葵心"
+        "伊藤百花"
       ],
       "cast": [
         "秋山由奈",
@@ -2314,7 +2313,7 @@
         "山根涼羽",
         "丸山ひなた"
       ],
-      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/504656567",
+      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/505964315",
       "applyUrl": "https://akb48.zaiko.io/e/2027a-0115",
       "deadlines": [
         {
@@ -2527,26 +2526,6 @@
       "year": 2027,
       "month": 1,
       "day": 29,
-      "hour": null,
-      "minute": null,
-      "endHour": null,
-      "endMinute": null,
-      "title": "サマンサベガ 伊藤百花来店イベント",
-      "members": [
-        "伊藤百花"
-      ],
-      "memberUnknown": false,
-      "detailUrl": null,
-      "location": null,
-      "note": "抽選100名。応募締切は2026-12-13、当選通知は2026-12-25予定",
-      "kind": "event",
-      "manual": true,
-      "sourceUrl": null
-    },
-    {
-      "year": 2027,
-      "month": 1,
-      "day": 29,
       "hour": 18,
       "minute": 30,
       "title": "「ここからだ」公演",
@@ -2576,6 +2555,26 @@
       "deadlines": [],
       "lobby": null,
       "tag": null
+    },
+    {
+      "year": 2027,
+      "month": 1,
+      "day": 29,
+      "hour": null,
+      "minute": null,
+      "endHour": null,
+      "endMinute": null,
+      "title": "サマンサベガ 伊藤百花来店イベント",
+      "members": [
+        "伊藤百花"
+      ],
+      "memberUnknown": false,
+      "detailUrl": null,
+      "location": null,
+      "note": "抽選100名。応募締切は2026-12-13、当選通知は2026-12-25予定",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": null
     },
     {
       "year": 2027,

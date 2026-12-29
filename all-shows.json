@@ -869,16 +869,12 @@
       "minute": 30,
       "title": "AKB48 13期生 15周年記念公演",
       "members": [],
-      "cast": [
-        "岩立沙穂",
-        "茂木忍"
-      ],
-      "memberUnknown": false,
+      "cast": [],
+      "memberUnknown": true,
       "castRank": 0,
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12988233044.html",
+      "sourceUrl": "https://www.akb48.co.jp/",
       "applyUrl": null,
-      "tag": null,
-      "manual": true
+      "tag": null
     },
     {
       "year": 2027,
@@ -888,16 +884,12 @@
       "minute": 0,
       "title": "AKB48 13期生 15周年記念公演",
       "members": [],
-      "cast": [
-        "岩立沙穂",
-        "茂木忍"
-      ],
-      "memberUnknown": false,
+      "cast": [],
+      "memberUnknown": true,
       "castRank": 0,
-      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12988233044.html",
+      "sourceUrl": "https://www.akb48.co.jp/",
       "applyUrl": null,
-      "tag": null,
-      "manual": true
+      "tag": null
     },
     {
       "year": 2027,
