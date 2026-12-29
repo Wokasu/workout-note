@@ -265,7 +265,12 @@ if (config.allShowsCalendar) {
   } catch {}
   const { shows: current, covered: coveredAll } = buildAllShows(casts, schedule);
   // 出演メンバーが読めなかった公演（トップページの出演メンバー表が読めない日など）は、推しメンのカレンダーの記録にある出演メンバー全員で補う（events.json は読むだけ）
-  const allShows = updateAllShows(previousAll, current, coveredAll, events).filter(afterStart);
+  const updatedAll = updateAllShows(previousAll, current, coveredAll, events).filter(afterStart);
+  // 手動イベントのうち劇場公演（13期生15周年記念公演など公式スケジュールで読めなかった回）は全公演カレンダーにも入れる。
+  // 公式に同じ日付・タイトルが載ったらそちらを使う
+  const manualTheater = dropDuplicatedManual(updatedAll, manual.filter((m) => m.location?.includes('AKB48劇場')))
+    .map((m) => ({ year: m.year, month: m.month, day: m.day, hour: m.hour, minute: m.minute, title: m.title, members: [], cast: m.members, memberUnknown: !m.members.length, castRank: 0, sourceUrl: m.sourceUrl, applyUrl: null, tag: null, manual: true }));
+  const allShows = [...updatedAll, ...manualTheater].sort((a, b) => a.year - b.year || a.month - b.month || a.day - b.day || (a.hour ?? 0) - (b.hour ?? 0) || (a.minute ?? 0) - (b.minute ?? 0));
   await writeFile(allPath, JSON.stringify({ version: ALL_SHOWS_VERSION, shows: allShows }, null, 2) + '\n');
   const ics = buildAllShowsIcs(config.allShowsCalendar, allShows, { durationMinutes: config.durationMinutes, location: config.location, now: today });
   await writeFile(join(outDir, `${config.allShowsCalendar.id}.ics`), ics);
