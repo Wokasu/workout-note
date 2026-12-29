@@ -864,6 +864,44 @@
     {
       "year": 2027,
       "month": 1,
+      "day": 13,
+      "hour": 14,
+      "minute": 30,
+      "title": "AKB48 13期生 15周年記念公演",
+      "members": [],
+      "cast": [
+        "岩立沙穂",
+        "茂木忍"
+      ],
+      "memberUnknown": false,
+      "castRank": 0,
+      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12988233044.html",
+      "applyUrl": null,
+      "tag": null,
+      "manual": true
+    },
+    {
+      "year": 2027,
+      "month": 1,
+      "day": 13,
+      "hour": 19,
+      "minute": 0,
+      "title": "AKB48 13期生 15周年記念公演",
+      "members": [],
+      "cast": [
+        "岩立沙穂",
+        "茂木忍"
+      ],
+      "memberUnknown": false,
+      "castRank": 0,
+      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12988233044.html",
+      "applyUrl": null,
+      "tag": null,
+      "manual": true
+    },
+    {
+      "year": 2027,
+      "month": 1,
       "day": 14,
       "hour": 18,
       "minute": 30,
@@ -881,7 +919,7 @@
       ],
       "memberUnknown": false,
       "castRank": 1,
-      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/504656567",
+      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/505964315",
       "applyUrl": "https://akb48.zaiko.io/e/2027yu-0114",
       "tag": null
     },
@@ -913,7 +951,7 @@
       ],
       "memberUnknown": false,
       "castRank": 1,
-      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/504656567",
+      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/505964315",
       "applyUrl": "https://akb48.zaiko.io/e/2027a-0115",
       "tag": "秋山由奈 生誕祭"
     },
