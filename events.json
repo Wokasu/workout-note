@@ -423,8 +423,25 @@
         "丸山ひなた"
       ],
       "sourceUrl": "https://www.akb48.co.jp/news/detailpage/504656567",
-      "applyUrl": null,
-      "deadlines": [],
+      "applyUrl": "https://akb48.zaiko.io/e/2027a-0115",
+      "deadlines": [
+        {
+          "label": "(1)〜(3)枠",
+          "year": 2027,
+          "month": 1,
+          "day": 8,
+          "hour": 16,
+          "minute": 0
+        },
+        {
+          "label": "(4)〜(6)枠",
+          "year": 2027,
+          "month": 1,
+          "day": 10,
+          "hour": 16,
+          "minute": 0
+        }
+      ],
       "lobby": null,
       "tag": "秋山由奈 生誕祭"
     },
