@@ -1,22 +1,12 @@
 [
   {
-    "date": "2027-01-01",
-    "time": "15:00",
-    "title": "AKB48劇場 2027年元日公演【ロビー観覧のみ】",
-    "members": [
-      "森川優",
-      "渡邉葵心"
-    ],
-    "url": null
-  },
-  {
     "date": "2027-01-11",
     "time": "13:00",
     "title": "「M.T.に捧ぐ」公演",
     "members": [
       "森川優"
     ],
-    "url": null
+    "url": "https://akb48.zaiko.io/e/2027-0111"
   },
   {
     "date": "2027-01-11",
@@ -25,7 +15,7 @@
     "members": [
       "森川優"
     ],
-    "url": null
+    "url": "https://akb48.zaiko.io/e/2027-0111m-2"
   },
   {
     "date": "2027-01-12",
@@ -34,7 +24,7 @@
     "members": [
       "渡邉葵心"
     ],
-    "url": null
+    "url": "https://akb48.zaiko.io/e/2027-jan12-1830"
   },
   {
     "date": "2027-01-14",
@@ -43,16 +33,17 @@
     "members": [
       "佐藤綺星"
     ],
-    "url": null
+    "url": "https://akb48.zaiko.io/e/2027yu-0114"
   },
   {
     "date": "2027-01-15",
     "time": "18:30",
     "title": "「ここからだ」公演【秋山由奈 生誕祭】",
     "members": [
-      "佐藤綺星"
+      "佐藤綺星",
+      "渡邉葵心"
     ],
-    "url": null
+    "url": "https://akb48.zaiko.io/e/2027a-0115"
   },
   {
     "date": "2027-01-17",
