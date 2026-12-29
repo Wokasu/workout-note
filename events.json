@@ -1847,6 +1847,48 @@
     {
       "year": 2027,
       "month": 1,
+      "day": 13,
+      "hour": 14,
+      "minute": 30,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 13期生 15周年記念公演",
+      "members": [
+        "岩立沙穂",
+        "茂木忍"
+      ],
+      "memberUnknown": false,
+      "detailUrl": "https://ameblo.jp/akihabara48/entry-12988233044.html",
+      "location": "AKB48劇場",
+      "note": "出演・OG: 相笠萌・岩立沙穂・梅田綾乃・大島涼花・岡田彩花・北澤早紀・篠崎彩奈・髙島祐利奈・村山彩希・茂木忍。チケット13,500円",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12988233044.html"
+    },
+    {
+      "year": 2027,
+      "month": 1,
+      "day": 13,
+      "hour": 19,
+      "minute": 0,
+      "endHour": null,
+      "endMinute": null,
+      "title": "AKB48 13期生 15周年記念公演",
+      "members": [
+        "岩立沙穂",
+        "茂木忍"
+      ],
+      "memberUnknown": false,
+      "detailUrl": "https://ameblo.jp/akihabara48/entry-12988233044.html",
+      "location": "AKB48劇場",
+      "note": "出演・OG: 相笠萌・岩立沙穂・梅田綾乃・大島涼花・岡田彩花・北澤早紀・篠崎彩奈・髙島祐利奈・村山彩希・茂木忍。チケット13,500円",
+      "kind": "event",
+      "manual": true,
+      "sourceUrl": "https://ameblo.jp/akihabara48/entry-12988233044.html"
+    },
+    {
+      "year": 2027,
+      "month": 1,
       "day": 14,
       "hour": 18,
       "minute": 30,
@@ -1864,7 +1906,7 @@
         "山口結愛",
         "田中沙友利"
       ],
-      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/504656567",
+      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/505964315",
       "applyUrl": "https://akb48.zaiko.io/e/2027yu-0114",
       "deadlines": [
         {
@@ -1895,8 +1937,7 @@
       "minute": 30,
       "title": "「ここからだ」公演",
       "members": [
-        "佐藤綺星",
-        "渡邉葵心"
+        "佐藤綺星"
       ],
       "cast": [
         "秋山由奈",
@@ -1916,7 +1957,7 @@
         "山根涼羽",
         "丸山ひなた"
       ],
-      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/504656567",
+      "sourceUrl": "https://www.akb48.co.jp/news/detailpage/505964315",
       "applyUrl": "https://akb48.zaiko.io/e/2027a-0115",
       "deadlines": [
         {
