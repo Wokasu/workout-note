@@ -1,0 +1,12 @@
+# Render (https://render.com) で百花クエストを公開する設定
+services:
+  - type: web
+    name: momoka-quest
+    runtime: static
+    branch: claude/idol-diet-photo-meet-app-uv4dmf
+    buildCommand: mkdir -p public && cp -r momoka-quest public/
+    staticPublishPath: ./public
+    routes:
+      - type: redirect
+        source: /
+        destination: /momoka-quest/
